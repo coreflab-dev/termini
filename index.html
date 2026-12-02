@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Zakazivanje termina — Izbor radnje</title>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --bg: #eef2f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 2px 4px;
+    }
+
+    .brand-bar a img {
+      height: 28px;
+      border-radius: 6px;
+      display: block;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+
+    /* Ekran izbora radnje */
+    .picker-card {
+      padding: 18px;
+      border-top: 4px solid var(--primary);
+    }
+
+    .picker-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .picker-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .shop-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shop-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #f8fafc;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .shop-tile:hover {
+      border-color: var(--primary);
+      background: #f0fdf4;
+    }
+
+    .shop-tile img {
+      width: 68px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 7px;
+      flex-shrink: 0;
+      background: #e2e8f0;
+    }
+
+    .shop-tile-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .shop-tile-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Ekran zakazivanja izabrane radnje */
+    #bookingView {
+      display: none;
+    }
+
+    .shop-header {
+      border-top: 4px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-banner {
+      width: 100%;
+      height: 165px;
+      background-color: #f8fafc;
+      overflow: hidden;
+    }
+
+    .logo-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .shop-title-wrap {
+      padding: 12px 16px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .btn-back {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-back:hover {
+      background: #e2e8f0;
+    }
+
+    .form-card {
+      padding: 18px;
+    }
+
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    select, input[type="text"], input[type="tel"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+    }
+
+    .date-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .date-wrapper input[type="text"] {
+      padding-right: 40px;
+    }
+
+    .date-wrapper input[type="date"] {
+      position: absolute;
+      right: 8px;
+      width: 30px;
+      height: 30px;
+      opacity: 0;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .calendar-icon {
+      position: absolute;
+      right: 12px;
+      pointer-events: none;
+      font-size: 1.1rem;
+    }
+
+    .status-box {
+      margin-bottom: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-info {
+      display: block;
+      background: #f0fdf4;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .status-warn {
+      display: block;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .slots-hint {
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .slot-btn {
+      padding: 9px 4px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .slot-btn:hover:not(.disabled) {
+      border-color: var(--primary);
+    }
+
+    .slot-btn.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .slot-btn.disabled {
+      background: #f1f5f9;
+      color: #cbd5e1;
+      text-decoration: line-through;
+      cursor: not-allowed;
+      border-color: #e2e8f0;
+    }
+
+    .btn-main {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-main:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-main:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .auto-reply {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      color: #065f46;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      text-align: center;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Zaglavlje -->
+  <div class="brand-bar">
+    <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" title="CoreFlow Lab">
+      <img src="https://i.ibb.co/6RKCBX1q/sl.jpg" alt="CoreFlow Lab">
+    </a>
+  </div>
+
+  <!-- 1. IZBOR RADNJE -->
+  <div class="card picker-card" id="pickerView">
+    <div class="picker-title">Izaberi radnju za zakazivanje</div>
+    <div class="picker-sub">Klikni na radnju da otvoriš njenu stranicu za zakazivanje termina.</div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+
+  <!-- 2. ZAKAZIVANJE TERMINA IZABRANE RADNJE -->
+  <div id="bookingView">
+    <div class="card shop-header">
+      <div class="logo-banner">
+        <img id="shopLogo" src="" alt="Logo radnje">
+      </div>
+      <div class="shop-title-wrap">
+        <div class="shop-title" id="shopName">Radnja</div>
+        <button type="button" class="btn-back" onclick="nazadNaIzbor()">← Druga radnja</button>
+      </div>
+    </div>
+
+    <div class="card form-card">
+      <div class="section-title">📅 Zakaži termin</div>
+
+      <div class="form-group">
+        <label for="uslugaSelect">Usluga</label>
+        <select id="uslugaSelect"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="datumText">Datum (dd/mm/yyyy)</label>
+        <div class="date-wrapper">
+          <input type="text" id="datumText" placeholder="dd/mm/yyyy" maxlength="10">
+          <span class="calendar-icon">📅</span>
+          <input type="date" id="datumPicker">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Slobodni termini</label>
+        <div id="statusBox" class="status-box"></div>
+        <div id="slotsContainer">
+          <div class="slots-hint">Izaberi datum...</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="imeInput">Ime i prezime</label>
+        <input type="text" id="imeInput" placeholder="Marko Marković">
+      </div>
+
+      <div class="form-group">
+        <label for="telefonInput">Telefon</label>
+        <input type="tel" id="telefonInput" placeholder="38761255417">
+      </div>
+
+      <button type="button" class="btn-main" id="submitBtn" onclick="zakaziTermin()">Zakaži termin</button>
+
+      <div class="auto-reply" id="autoReplyBox">
+        <div id="autoReplyText">Hvala, javicemo Vam čim prije.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // DODAJ SVE RADNJE OVDJE (svaka ima svoj naziv, baner logo, boju, usluge, radno vrijeme i po želji scriptUrl)
+  const RADNJE = [
+    {
+      id: "obelix",
+      naziv: "Autopraona Obelix",
+      opis: "Pranje i dubinsko čišćenje vozila",
+      logo: "https://images.unsplash.com/photo-1520340356584-f9917d1eea6f?auto=format&fit=crop&w=800&q=80",
+      boja: "#10b981",
+      trajanje: 30,
+      poruka: "Hvala, javiti ćemo Vam čim prije.",
+      scriptUrl: "",
+      radnoVrijeme: [
+        { dan: "Nedjelja", pocetak: "00:00", kraj: "00:00", radi: false },
+        { dan: "Ponedjeljak", pocetak: "08:00", kraj: "17:00", radi: true },
+        { dan: "Utorak", pocetak: "08:00", kraj: "17:00", radi: true },
+        { dan: "Srijeda", pocetak: "08:00", kraj: "17:00", radi: true },
+        { dan: "Četvrtak", pocetak: "08:00", kraj: "17:00", radi: true },
+        { dan: "Petak", pocetak: "08:00", kraj: "17:00", radi: true },
+        { dan: "Subota", pocetak: "09:00", kraj: "14:00", radi: true }
+      ],
+      usluge: [
+        { naziv: "Pranje", cijena: "15 KM" },
+        { naziv: "Dubinsko pranje", cijena: "80 KM" }
+      ]
+    },
+    {
+      id: "studio-luna",
+      naziv: "Frizerski studio Luna",
+      opis: "Šišanje, feniranje i njega kose",
+      logo: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=800&q=80",
+      boja: "#0ea5e9",
+      trajanje: 45,
+      poruka: "Hvala, javiti ćemo Vam čim prije.",
+      scriptUrl: "https://script.google.com/macros/s/AKfycbxagfPTEfIVnehSYnfmMSw9vIZKvmiOfcYfUluk3jW9XbHKRB4VJD2PGFfT2hMJ7IuhdQ/exec",
+      radnoVrijeme: [
+        { dan: "Nedjelja", pocetak: "00:00", kraj: "00:00", radi: false },
+        { dan: "Ponedjeljak", pocetak: "09:00", kraj: "18:00", radi: true },
+        { dan: "Utorak", pocetak: "09:00", kraj: "18:00", radi: true },
+        { dan: "Srijeda", pocetak: "09:00", kraj: "18:00", radi: true },
+        { dan: "Četvrtak", pocetak: "09:00", kraj: "18:00", radi: true },
+        { dan: "Petak", pocetak: "09:00", kraj: "18:00", radi: true },
+        { dan: "Subota", pocetak: "09:00", kraj: "15:00", radi: true }
+      ],
+      usluge: [
+        { naziv: "Šišanje", cijena: "15 KM" },
+        { naziv: "Feniranje", cijena: "20 KM" }
+      ]
+    }
+  ];
+
+  let aktivnaRadnja = null;
+  let zauzetiIzBaze = [];
+  let odabranoVrijeme = null;
+
+  function getStorageKey(radnjaId) {
+    return "coreflow_termini_" + radnjaId;
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    postaviDanasnjiMinDatum();
+    renderIzborRadnji();
+
+    // Podrška za direktan link npr. index.html?radnja=obelix
+    const params = new URLSearchParams(window.location.search);
+    const rParam = params.get("radnja");
+    if (rParam) {
+      const pronadjena = RADNJE.find(r => r.id === rParam);
+      if (pronadjena) odaberiRadnju(pronadjena.id, false);
+    }
+  });
+
+  function renderIzborRadnji() {
+    const grid = document.getElementById("shopGrid");
+    grid.innerHTML = RADNJE.map(r => `
+      <button type="button" class="shop-tile" onclick="odaberiRadnju('${r.id}', true)">
+        <img src="${r.logo || ""}" alt="${r.naziv}">
+        <div>
+          <div class="shop-tile-name">${r.naziv}</div>
+          <div class="shop-tile-sub">${r.opis || "Zakazivanje termina"}</div>
+        </div>
+      </button>
+    `).join("");
+  }
+
+  async function odaberiRadnju(id, updateUrl = true) {
+    const radnja = RADNJE.find(r => r.id === id);
+    if (!radnja) return;
+
+    aktivnaRadnja = { ...radnja };
+    zauzetiIzBaze = [];
+    odabranoVrijeme = null;
+
+    if (updateUrl) {
+      const url = new URL(window.location);
+      url.searchParams.set("radnja", id);
+      window.history.replaceState({}, "", url);
+    }
+
+    document.getElementById("pickerView").style.display = "none";
+    document.getElementById("bookingView").style.display = "block";
+    document.getElementById("autoReplyBox").style.display = "none";
+    document.getElementById("slotsContainer").innerHTML = `<div class="slots-hint">Izaberi datum...</div>`;
+
+    primijeniIzgledRadnje();
+
+    if (aktivnaRadnja.scriptUrl && aktivnaRadnja.scriptUrl.startsWith("http")) {
+      try {
+        const res = await fetch(aktivnaRadnja.scriptUrl);
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.postavke) {
+            aktivnaRadnja.naziv = data.postavke.naziv || aktivnaRadnja.naziv;
+            aktivnaRadnja.logo = data.postavke.logo || aktivnaRadnja.logo;
+            aktivnaRadnja.boja = data.postavke.boja || aktivnaRadnja.boja;
+            aktivnaRadnja.trajanje = Number(data.postavke.trajanje) || aktivnaRadnja.trajanje;
+            aktivnaRadnja.poruka = data.postavke.poruka || aktivnaRadnja.poruka;
+          }
+          if (Array.isArray(data.radnoVrijeme) && data.radnoVrijeme.length > 0) {
+            aktivnaRadnja.radnoVrijeme = data.radnoVrijeme;
+          }
+          if (Array.isArray(data.usluge) && data.usluge.length > 0) {
+            aktivnaRadnja.usluge = data.usluge;
+          }
+          if (Array.isArray(data.zauzeti)) {
+            zauzetiIzBaze = data.zauzeti;
+          }
+          primijeniIzgledRadnje();
+        }
+      } catch (e) {}
+    }
+
+    const d = document.getElementById("datumText").value.trim();
+    if (d.length === 10) generisiSlobodneTermine(d);
+  }
+
+  function nazadNaIzbor() {
+    aktivnaRadnja = null;
+    odabranoVrijeme = null;
+    const url = new URL(window.location);
+    url.searchParams.delete("radnja");
+    window.history.replaceState({}, "", url);
+
+    document.documentElement.style.setProperty("--primary", "#10b981");
+    document.title = "Zakazivanje termina — Izbor radnje";
+    document.getElementById("bookingView").style.display = "none";
+    document.getElementById("pickerView").style.display = "block";
+  }
+
+  function primijeniIzgledRadnje() {
+    document.getElementById("shopName").textContent = aktivnaRadnja.naziv;
+    document.getElementById("shopLogo").src = aktivnaRadnja.logo || "";
+    document.title = aktivnaRadnja.naziv + " — Zakazivanje termina";
+    document.documentElement.style.setProperty("--primary", aktivnaRadnja.boja || "#10b981");
+    document.getElementById("autoReplyText").textContent = aktivnaRadnja.poruka || "Hvala, javicemo Vam čim prije.";
+
+    const sel = document.getElementById("uslugaSelect");
+    sel.innerHTML = (aktivnaRadnja.usluge || []).map(u => {
+      const naziv = typeof u === "string" ? u : u.naziv;
+      const cijena = typeof u === "object" && u.cijena ? ` (${u.cijena})` : "";
+      return `<option value="${naziv}">${naziv}${cijena}</option>`;
+    }).join("");
+  }
+
+  function prikaziStatus(poruka, tip = "info") {
+    const box = document.getElementById("statusBox");
+    if (!poruka) {
+      box.className = "status-box";
+      box.textContent = "";
+      return;
+    }
+    box.textContent = poruka;
+    box.className = "status-box " + (tip === "warn" ? "status-warn" : "status-info");
+  }
+
+  const datumPicker = document.getElementById("datumPicker");
+  const datumText = document.getElementById("datumText");
+
+  function postaviDanasnjiMinDatum() {
+    datumPicker.min = new Date().toISOString().split("T")[0];
+  }
+
+  datumPicker.addEventListener("change", (e) => {
+    if (!e.target.value) return;
+    const [yyyy, mm, dd] = e.target.value.split("-");
+    const formatiran = `${dd}/${mm}/${yyyy}`;
+    datumText.value = formatiran;
+    generisiSlobodneTermine(formatiran);
+  });
+
+  datumText.addEventListener("input", (e) => {
+    let v = e.target.value.replace(/\D/g, "");
+    if (v.length >= 3 && v.length <= 4) v = v.slice(0, 2) + "/" + v.slice(2);
+    else if (v.length >= 5) v = v.slice(0, 2) + "/" + v.slice(2, 4) + "/" + v.slice(4, 8);
+    e.target.value = v;
+
+    if (v.length === 10) {
+      generisiSlobodneTermine(v);
+    } else {
+      odabranoVrijeme = null;
+      document.getElementById("slotsContainer").innerHTML = `<div class="slots-hint">Izaberi datum...</div>`;
+    }
+  });
+
+  function normalizujDan(naziv) {
+    return String(naziv || "")
+      .trim().toLowerCase()
+      .replace(/č/g, "c").replace(/ć/g, "c")
+      .replace(/š/g, "s").replace(/đ/g, "dj").replace(/ž/g, "z");
+  }
+
+  function vrijemeUMinute(str) {
+    const m = String(str || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+    if (!m) return NaN;
+    const h = parseInt(m[1], 10), min = parseInt(m[2], 10);
+    if (h < 0 || h > 23 || min < 0 || min > 59) return NaN;
+    return h * 60 + min;
+  }
+
+  function minuteUVrijeme(min) {
+    const h = Math.floor(min / 60).toString().padStart(2, "0");
+    const m = (min % 60).toString().padStart(2, "0");
+    return `${h}:${m}`;
+  }
+
+  function generisiSlobodneTermine(datumStr) {
+    if (!aktivnaRadnja) return;
+    const container = document.getElementById("slotsContainer");
+    odabranoVrijeme = null;
+
+    const dijelovi = datumStr.split("/");
+    if (dijelovi.length !== 3) return;
+    const dan = parseInt(dijelovi[0], 10);
+    const mjesec = parseInt(dijelovi[1], 10) - 1;
+    const godina = parseInt(dijelovi[2], 10);
+    const datumObj = new Date(godina, mjesec, dan);
+
+    if (
+      isNaN(datumObj.getTime()) ||
+      datumObj.getFullYear() !== godina ||
+      datumObj.getMonth() !== mjesec ||
+      datumObj.getDate() !== dan
+    ) {
+      prikaziStatus("Neispravan datum (dd/mm/yyyy).", "warn");
+      return;
+    }
+
+    const daniNazivi = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
+    const nazivDana = daniNazivi[datumObj.getDay()];
+    const pravilo = (aktivnaRadnja.radnoVrijeme || []).find(r => normalizujDan(r.dan) === normalizujDan(nazivDana));
+
+    if (!pravilo || !pravilo.radi) {
+      prikaziStatus(`Radno vrijeme (${nazivDana}): NERADNI DAN.`, "warn");
+      container.innerHTML = `<div class="slots-hint">${nazivDana} je neradni dan.</div>`;
+      return;
+    }
+
+    const startMin = vrijemeUMinute(pravilo.pocetak);
+    const endMin = vrijemeUMinute(pravilo.kraj);
+    const korak = Number(aktivnaRadnja.trajanje) || 30;
+
+    if (isNaN(startMin) || isNaN(endMin) || endMin <= startMin) {
+      prikaziStatus(`Neispravno radno vrijeme za ${nazivDana}.`, "warn");
+      return;
+    }
+
+    prikaziStatus(`Radno vrijeme (${nazivDana}): ${pravilo.pocetak} – ${pravilo.kraj}`, "info");
+
+    const lokalni = JSON.parse(localStorage.getItem(getStorageKey(aktivnaRadnja.id)) || "[]")
+      .filter(t => String(t.status || "").toLowerCase() !== "odbijen" && String(t.status || "").toLowerCase() !== "odbijeno");
+
+    const zauzetiVremena = [...zauzetiIzBaze, ...lokalni]
+      .filter(t => String(t.datum || "").trim() === datumStr)
+      .map(t => String(t.vrijeme || "").trim());
+
+    const grid = document.createElement("div");
+    grid.className = "slots-grid";
+    let slobodnih = 0;
+
+    for (let m = startMin; m + korak <= endMin; m += korak) {
+      const slot = minuteUVrijeme(m);
+      const zauzet = zauzetiVremena.includes(slot);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "slot-btn" + (zauzet ? " disabled" : "");
+      btn.textContent = slot;
+
+      if (!zauzet) {
+        slobodnih++;
+        btn.onclick = () => {
+          document.querySelectorAll(".slot-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          odabranoVrijeme = slot;
+        };
+      }
+      grid.appendChild(btn);
+    }
+
+    container.innerHTML = "";
+    if (slobodnih === 0) {
+      container.innerHTML = `<div class="slots-hint">Nema slobodnih termina za odabrani datum.</div>`;
+    } else {
+      container.appendChild(grid);
+    }
+  }
+
+  async function zakaziTermin() {
+    if (!aktivnaRadnja) return;
+    const usluga = document.getElementById("uslugaSelect").value;
+    const datum = document.getElementById("datumText").value.trim();
+    const ime = document.getElementById("imeInput").value.trim();
+    const telefon = document.getElementById("telefonInput").value.trim();
+
+    if (!usluga || datum.length !== 10 || !odabranoVrijeme || !ime || !telefon) {
+      prikaziStatus("Popuni uslugu, datum, slobodan termin, ime i telefon.", "warn");
+      return;
+    }
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Slanje...";
+
+    const noviTermin = {
+      id: "TRM-" + Date.now().toString().slice(-6),
+      radnjaId: aktivnaRadnja.id,
+      radnja: aktivnaRadnja.naziv,
+      usluga,
+      datum,
+      vrijeme: odabranoVrijeme,
+      ime,
+      telefon,
+      status: "Na čekanju"
+    };
+
+    const lokalni = JSON.parse(localStorage.getItem(getStorageKey(aktivnaRadnja.id)) || "[]");
+    lokalni.push(noviTermin);
+    localStorage.setItem(getStorageKey(aktivnaRadnja.id), JSON.stringify(lokalni));
+
+    if (aktivnaRadnja.scriptUrl && aktivnaRadnja.scriptUrl.startsWith("http")) {
+      try {
+        await fetch(aktivnaRadnja.scriptUrl, {
+          method: "POST",
+          body: JSON.stringify({ action: "novi_termin", ...noviTermin })
+        });
+        zauzetiIzBaze.push(noviTermin);
+      } catch (e) {}
+    }
+
+    document.getElementById("autoReplyText").textContent = aktivnaRadnja.poruka || "Hvala, javicemo Vam čim prije.";
+    document.getElementById("autoReplyBox").style.display = "block";
+    document.getElementById("imeInput").value = "";
+    document.getElementById("telefonInput").value = "";
+
+    generisiSlobodneTermine(datum);
+    btn.disabled = false;
+    btn.textContent = "Zakaži termin";
+  }
+</script>
+</body>
+</html>
