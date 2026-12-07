@@ -89,7 +89,7 @@
     .btn.g { background: var(--accent); }
     .btn.r { background: var(--bad); }
     .btn.l { background: #e2e8f0; color: var(--navy); }
-    .btn.s { padding: 7px 10px; font-size: 0.78rem; }
+    .btn.s { padding: 8px 10px; font-size: 0.8rem; }
 
     .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
     .link-box {
@@ -105,8 +105,7 @@
       margin-bottom: 10px; background: #fff;
       display: flex; flex-direction: column; gap: 8px;
     }
-    .termin-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    .termin-actions .btn { flex: 1 1 auto; }
+    .termin-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px;
       font-size: 0.74rem; font-weight: 700; margin-top: 4px;
@@ -293,7 +292,7 @@
     function napraviWaLink(telefon, tekst) {
       const broj = formatTelZaWA(telefon);
       if (!broj) return "";
-      return `https://api.whatsapp.com/send?phone=${broj}&text=${encodeURIComponent(tekst)}`;
+      return `https://wa.me/${broj}?text=${encodeURIComponent(tekst)}`;
     }
 
     function crtajPoljaDana() {
@@ -505,8 +504,8 @@
               <div class="termin-actions">
                 <button type="button" class="btn g s" onclick="postaviStatusBezOtvaranja('${t.terminId}', 'Potvrđeno')">Potvrdi</button>
                 <button type="button" class="btn r s" onclick="postaviStatusBezOtvaranja('${t.terminId}', 'Odbijeno')">Otkaži</button>
-                ${waPotvrdi ? `<a class="btn g s" href="${waPotvrdi}" target="_blank" rel="noopener" onclick="postaviStatusBezOtvaranja('${t.terminId}', 'Potvrđeno')">WA Potvrda</a>` : ""}
-                ${waOtkazi ? `<a class="btn r s" href="${waOtkazi}" target="_blank" rel="noopener" onclick="postaviStatusBezOtvaranja('${t.terminId}', 'Odbijeno')">WA Otkaz</a>` : ""}
+                <button type="button" class="btn g s" onclick='odgovoriPrekoWhatsAppa(${JSON.stringify(t.terminId)}, "Potvrđeno", ${JSON.stringify(waPotvrdi)})'>WA Potvrda</button>
+                <button type="button" class="btn r s" onclick='odgovoriPrekoWhatsAppa(${JSON.stringify(t.terminId)}, "Odbijeno", ${JSON.stringify(waOtkazi)})'>WA Otkaz</button>
               </div>
             </div>
           `;
@@ -528,6 +527,22 @@
           await ucitajTermineRadnje();
         }
       } catch (e) {}
+    }
+
+    async function odgovoriPrekoWhatsAppa(terminId, noviStatus, waUrl) {
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "statusTermina", pin: ADMIN_PIN, terminId, status: noviStatus })
+        });
+      } catch (e) {}
+
+      if (waUrl) {
+        window.location.href = waUrl;
+      } else {
+        alert("Broj telefona klijenta nije ispravan za WhatsApp.");
+      }
     }
 
     function prikupiPodatkeIzForme() {
