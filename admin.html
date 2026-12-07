@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin – Upravljanje radnjama</title>
+  <style>
+    :root {
+      --navy: #0f172a;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --line: #cbd5e1;
+      --mut: #64748b;
+      --bad: #dc2626;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--navy); line-height: 1.45; }
+    .hidden { display: none !important; }
+
+    #login {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.94);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .login-box {
+      background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 340px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    header {
+      background: var(--navy); color: #fff; padding: 16px 20px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; }
+    header small { color: #94a3b8; display: block; }
+
+    .wrap { max-width: 1120px; margin: 20px auto 40px; padding: 0 14px; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.02rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+
+    .shop-item {
+      border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px;
+      margin-bottom: 8px; cursor: pointer; background: #fff; transition: 0.12s;
+    }
+    .shop-item:hover { border-color: var(--accent); }
+    .shop-item.active { border-color: var(--accent); background: #f0fdfa; }
+    .shop-item b { display: block; font-size: 0.96rem; }
+    .shop-item small { color: var(--mut); display: block; font-size: 0.8rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 700; color: #334155; }
+    .check-row { flex-direction: row; align-items: center; gap: 8px; padding-top: 8px; }
+    .check-row input { width: auto; }
+
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+      font-size: 0.92rem; color: var(--navy); background: #fff;
+    }
+    textarea { min-height: 76px; font-family: inherit; }
+
+    .days-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .day-box { border: 1px solid #e2e8f0; border-radius: 9px; padding: 10px; background: #f8fafc; }
+    .day-box b { display: block; margin-bottom: 4px; font-size: 0.86rem; }
+
+    .service-row {
+      display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px;
+      margin-bottom: 8px; align-items: center;
+    }
+    @media (max-width: 650px) { .service-row { grid-template-columns: 1fr; } }
+
+    .btn {
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; color: #fff; background: var(--navy);
+    }
+    .btn.g { background: var(--accent); }
+    .btn.r { background: var(--bad); }
+    .btn.l { background: #e2e8f0; color: var(--navy); }
+    .btn.s { padding: 6px 10px; font-size: 0.8rem; }
+
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .link-box {
+      margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+      background: #f8fafc; border: 1px dashed var(--line); font-size: 0.86rem; word-break: break-all;
+    }
+    .msg { margin-top: 10px; font-size: 0.88rem; font-weight: 700; }
+    .ok { color: var(--ok); }
+    .err { color: var(--bad); }
+  </style>
+</head>
+<body>
+
+  <div id="login">
+    <div class="login-box">
+      <h2 style="margin:0 0 6px">Admin prijava</h2>
+      <p style="margin:0 0 12px; color:#64748b; font-size:0.88rem">Unesite admin PIN i po želji URL Google Apps Scripta.</p>
+      <label style="margin-bottom:10px">
+        Admin PIN *
+        <input type="password" id="in-pin" placeholder="PIN" />
+      </label>
+      <label style="margin-bottom:12px">
+        Apps Script Web App URL (opcionalno)
+        <input type="text" id="in-api" placeholder="https://script.google.com/macros/s/.../exec" />
+      </label>
+      <div id="login-err" class="err" style="min-height:20px; margin-bottom:8px;"></div>
+      <button class="btn g" style="width:100%" onclick="prijaviAdmin()">Uđi u admin</button>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <h1>Admin panel – Radnje i termini</h1>
+      <small id="ui-mode">Režim rada: učitavanje...</small>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn g s" onclick="novaRadnjaForma()">+ Nova radnja</button>
+      <button class="btn l s" onclick="izveziJSON()">Preuzmi JSON</button>
+      <button class="btn l s" onclick="odjaviAdmin()">Odjava</button>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="layout">
+      <!-- LIJEVA KOLONA: LISTA RADNJI -->
+      <div class="card">
+        <h2>Sačuvane radnje</h2>
+        <div id="ui-lista-radnji"></div>
+      </div>
+
+      <!-- DESNA KOLONA: FORMA ZA DODAVANJE / UREĐIVANJE RADNJE -->
+      <form id="forma-radnja" class="card">
+        <h2 id="ui-forma-naslov">Nova radnja</h2>
+
+        <div class="grid-2">
+          <label>
+            ID radnje (za link, npr. salon-sarah) *
+            <input type="text" id="f-id" placeholder="npr. salon-sarah" required />
+          </label>
+          <label>
+            Naziv radnje *
+            <input type="text" id="f-naziv" placeholder="Npr. Frizerski salon Sarah" required />
+          </label>
+          <label>
+            Lokacija / grad *
+            <input type="text" id="f-lokacija" placeholder="Npr. Bihać" required />
+          </label>
+          <label>
+            Telefon radnje *
+            <input type="text" id="f-telefon" placeholder="Npr. 061 222 333" required />
+          </label>
+          <label>
+            WhatsApp broj (bez +, npr. 38761222333)
+            <input type="text" id="f-wa" placeholder="38761222333" />
+          </label>
+          <label>
+            Logo URL (link do slike loga radnje)
+            <input type="text" id="f-logo" placeholder="https://..." />
+          </label>
+          <label>
+            Primarna boja
+            <input type="color" id="f-primarna" value="#0f172a" />
+          </label>
+          <label>
+            Akcent boja
+            <input type="color" id="f-akcent" value="#0f766e" />
+          </label>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px">
+          <label class="check-row">
+            <input type="checkbox" id="f-nedjelja-neradna" checked />
+            <span>Nedjelja je neradna (navodi se upozorenje)</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="f-subota-neradna" />
+            <span>Subota je neradna</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="f-dodatno-ukljuceno" />
+            <span>Uključi dodatno polje za klijenta</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="f-dodatno-obavezno" />
+            <span>Dodatno polje je obavezno (*)</span>
+          </label>
+        </div>
+
+        <div class="grid-2" id="wrap-dodatno-cfg" style="margin-top:10px">
+          <label>
+            Naziv dodatnog polja
+            <input type="text" id="f-dodatno-naziv" placeholder="Npr. Vozilo / tablice ili Tip usluge" />
+          </label>
+          <label>
+            Placeholder dodatnog polja
+            <input type="text" id="f-dodatno-ph" placeholder="Npr. Golf 7 • 123-A-456" />
+          </label>
+        </div>
+
+        <h2 style="margin-top:18px">Radno vrijeme (satnice odvojene zarezom)</h2>
+        <div class="days-grid" id="ui-dani-radno-vrijeme"></div>
+
+        <h2 style="margin-top:18px">Usluge radnje</h2>
+        <div id="ui-usluge-lista"></div>
+        <button type="button" class="btn l s" onclick="dodajRedUsluge()">+ Dodaj uslugu</button>
+
+        <div class="bar">
+          <button type="submit" class="btn g">Sačuvaj radnju</button>
+          <button type="button" class="btn l" onclick="duplirajRadnju()">Dupliraj kao novu</button>
+          <button type="button" class="btn r" id="btn-obrisi" onclick="obrisiTrenutnuRadnju()">Obriši radnju</button>
+        </div>
+
+        <div id="ui-link-radnje" class="link-box hidden"></div>
+        <div id="ui-poruka" class="msg"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DANI = [
+      { d: 1, naziv: "Ponedjeljak", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
+      { d: 2, naziv: "Utorak", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
+      { d: 3, naziv: "Srijeda", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
+      { d: 4, naziv: "Četvrtak", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
+      { d: 5, naziv: "Petak", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
+      { d: 6, naziv: "Subota", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00" },
+      { d: 0, naziv: "Nedjelja (neradna)", defaultSatnice: "" }
+    ];
+
+    let ADMIN_PIN = sessionStorage.getItem("admin_pin") || "";
+    let API_URL = sessionStorage.getItem("admin_api") || "";
+    let radnje = [];
+    let aktivniId = "";
+
+    const $ = id => document.getElementById(id);
+    const slugify = s => String(s || "").toLowerCase().trim()
+      .replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z").replace(/đ/g, "dj")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+    function crtajPoljaDana() {
+      $("ui-dani-radno-vrijeme").innerHTML = DANI.map(x => `
+        <div class="day-box">
+          <b>${x.naziv}</b>
+          <input type="text" id="dan-${x.d}" value="${x.defaultSatnice}" placeholder="08:00, 09:00, 10:00..." />
+        </div>
+      `).join("");
+    }
+
+    function dodajRedUsluge(u = { naziv: "", trajanje: "30 min", cijena: "20.00 KM" }) {
+      const div = document.createElement("div");
+      div.className = "service-row";
+      div.innerHTML = `
+        <input type="text" class="u-naziv" value="${u.naziv || ""}" placeholder="Naziv usluge" />
+        <input type="text" class="u-trajanje" value="${u.trajanje || ""}" placeholder="Trajanje (npr. 30 min)" />
+        <input type="text" class="u-cijena" value="${u.cijena || ""}" placeholder="Cijena (npr. 25.00 KM)" />
+        <button type="button" class="btn r s" onclick="this.parentElement.remove()">X</button>
+      `;
+      $("ui-usluge-lista").appendChild(div);
+    }
+
+    async function prijaviAdmin() {
+      const pin = $("in-pin").value.trim();
+      const api = $("in-api").value.trim();
+      if (!pin) {
+        $("login-err").textContent = "Unesite PIN.";
+        return;
+      }
+      ADMIN_PIN = pin;
+      API_URL = api;
+      sessionStorage.setItem("admin_pin", ADMIN_PIN);
+      sessionStorage.setItem("admin_api", API_URL);
+      $("login").classList.add("hidden");
+      await ucitajRadnje();
+    }
+
+    function odjaviAdmin() {
+      ADMIN_PIN = "";
+      sessionStorage.removeItem("admin_pin");
+      $("login").classList.remove("hidden");
+    }
+
+    async function ucitajRadnje() {
+      const localKey = "admin_radnje_lista";
+      if (!API_URL) {
+        $("ui-mode").textContent = "Režim rada: Lokalni pregledač / JSON (bez eksternog servera)";
+        radnje = JSON.parse(localStorage.getItem(localKey) || "[]");
+        crtajListuRadnji();
+        if (radnje.length) popuniFormu(radnje[0]);
+        else novaRadnjaForma();
+        return;
+      }
+
+      try {
+        $("ui-mode").textContent = "Režim rada: Povezano na Google Apps Script";
+        const res = await fetch(`${API_URL}?action=getRadnje&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.pin) {
+          $("login-err").textContent = "Pogrešan PIN.";
+          odjaviAdmin();
+          return;
+        }
+        radnje = Array.isArray(json.radnje) ? json.radnje : [];
+        localStorage.setItem(localKey, JSON.stringify(radnje));
+        crtajListuRadnji();
+        if (radnje.length) popuniFormu(radnje[0]);
+        else novaRadnjaForma();
+      } catch (e) {
+        $("ui-poruka").className = "msg err";
+        $("ui-poruka").textContent = "Greška pri učitavanju radnji: " + e.message;
+      }
+    }
+
+    function crtajListuRadnji() {
+      if (!radnje.length) {
+        $("ui-lista-radnji").innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Još nema dodanih radnji. Klikni „+ Nova radnja“.</p>`;
+        return;
+      }
+      $("ui-lista-radnji").innerHTML = radnje.map(r => `
+        <div class="shop-item ${r.id === aktivniId ? "active" : ""}" onclick="odaberiRadnju('${r.id}')">
+          <b>${r.naziv}</b>
+          <small>ID: ${r.id} • ${r.lokacija || ""}</small>
+          <small>Nedjelja: ${r.nedjeljaNeradna ? "Neradna" : "Radna"} • Usluga: ${(r.usluge || []).length}</small>
+        </div>
+      `).join("");
+    }
+
+    function odaberiRadnju(id) {
+      const r = radnje.find(x => x.id === id);
+      if (r) popuniFormu(r);
+    }
+
+    function novaRadnjaForma() {
+      aktivniId = "";
+      $("ui-forma-naslov").textContent = "Nova radnja";
+      $("f-id").value = "";
+      $("f-naziv").value = "";
+      $("f-lokacija").value = "";
+      $("f-telefon").value = "";
+      $("f-wa").value = "";
+      $("f-logo").value = "";
+      $("f-primarna").value = "#0f172a";
+      $("f-akcent").value = "#0f766e";
+      $("f-nedjelja-neradna").checked = true;
+      $("f-subota-neradna").checked = false;
+      $("f-dodatno-ukljuceno").checked = false;
+      $("f-dodatno-obavezno").checked = false;
+      $("f-dodatno-naziv").value = "";
+      $("f-dodatno-ph").value = "";
+      crtajPoljaDana();
+      $("ui-usluge-lista").innerHTML = "";
+      dodajRedUsluge();
+      $("ui-link-radnje").classList.add("hidden");
+      $("ui-poruka").textContent = "";
+      crtajListuRadnji();
+    }
+
+    function popuniFormu(r) {
+      aktivniId = r.id;
+      $("ui-forma-naslov").textContent = `Uređivanje: ${r.naziv}`;
+      $("f-id").value = r.id || "";
+      $("f-naziv").value = r.naziv || "";
+      $("f-lokacija").value = r.lokacija || "";
+      $("f-telefon").value = r.telefon || "";
+      $("f-wa").value = r.whatsappBroj || "";
+      $("f-logo").value = r.logoUrl || "";
+      $("f-primarna").value = r.primarnaBoja || "#0f172a";
+      $("f-akcent").value = r.akcentBoja || "#0f766e";
+      $("f-nedjelja-neradna").checked = r.nedjeljaNeradna !== false;
+      $("f-subota-neradna").checked = !!r.subotaNeradna;
+
+      const dp = r.dodatnoPolje || {};
+      $("f-dodatno-ukljuceno").checked = !!dp.ukljuci;
+      $("f-dodatno-obavezno").checked = !!dp.obavezno;
+      $("f-dodatno-naziv").value = dp.naziv || "";
+      $("f-dodatno-ph").value = dp.placeholder || "";
+
+      crtajPoljaDana();
+      const rv = r.radnoVrijeme || {};
+      DANI.forEach(x => {
+        const arr = Array.isArray(rv[x.d]) ? rv[x.d] : [];
+        $("dan-" + x.d).value = arr.join(", ");
+      });
+
+      $("ui-usluge-lista").innerHTML = "";
+      const usl = Array.isArray(r.usluge) && r.usluge.length ? r.usluge : [{ naziv: "", trajanje: "30 min", cijena: "20.00 KM" }];
+      usl.forEach(u => dodajRedUsluge(u));
+
+      prikaziLinkRadnje(r.id);
+      crtajListuRadnji();
+    }
+
+    function prikaziLinkRadnje(id) {
+      if (!id) { $("ui-link-radnje").classList.add("hidden"); return; }
+      const base = location.href.replace(/admin\.html.*$/i, "");
+      const url = `${base}index.html?radnja=${encodeURIComponent(id)}`;
+      $("ui-link-radnje").classList.remove("hidden");
+      $("ui-link-radnje").innerHTML = `<strong>Link stranice za rezervaciju ove radnje:</strong><br /><a href="${url}" target="_blank">${url}</a>`;
+    }
+
+    function prikupiPodatkeIzForme() {
+      const id = slugify($("f-id").value || $("f-naziv").value);
+      const naziv = $("f-naziv").value.trim();
+      const lokacija = $("f-lokacija").value.trim();
+      const telefon = $("f-telefon").value.trim();
+      if (!id || !naziv || !lokacija || !telefon) {
+        throw new Error("Popunite ID radnje, naziv, lokaciju i telefon.");
+      }
+
+      const radnoVrijeme = {};
+      DANI.forEach(x => {
+        const raw = $("dan-" + x.d).value.trim();
+        radnoVrijeme[x.d] = raw
+          ? raw.split(",").map(s => s.trim()).filter(Boolean)
+          : [];
+      });
+
+      const usluge = [...document.querySelectorAll(".service-row")].map(row => ({
+        naziv: row.querySelector(".u-naziv").value.trim(),
+        trajanje: row.querySelector(".u-trajanje").value.trim() || "30 min",
+        cijena: row.querySelector(".u-cijena").value.trim() || "Po dogovoru"
+      })).filter(u => u.naziv);
+
+      if (!usluge.length) {
+        throw new Error("Dodajte barem jednu uslugu.");
+      }
+
+      return {
+        id,
+        naziv,
+        lokacija,
+        telefon,
+        whatsappBroj: $("f-wa").value.trim().replace(/\D/g, ""),
+        logoUrl: $("f-logo").value.trim(),
+        primarnaBoja: $("f-primarna").value,
+        akcentBoja: $("f-akcent").value,
+        nedjeljaNeradna: $("f-nedjelja-neradna").checked,
+        subotaNeradna: $("f-subota-neradna").checked,
+        dodatnoPolje: {
+          ukljuci: $("f-dodatno-ukljuceno").checked,
+          obavezno: $("f-dodatno-obavezno").checked,
+          naziv: $("f-dodatno-naziv").value.trim() || "Dodatni podatak",
+          placeholder: $("f-dodatno-ph").value.trim()
+        },
+        radnoVrijeme,
+        usluge
+      };
+    }
+
+    $("forma-radnja").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      $("ui-poruka").textContent = "";
+      try {
+        const podaci = prikupiPodatkeIzForme();
+        const idx = radnje.findIndex(x => x.id === podaci.id);
+        if (idx >= 0) radnje[idx] = podaci;
+        else radnje.push(podaci);
+        aktivniId = podaci.id;
+
+        localStorage.setItem("admin_radnje_lista", JSON.stringify(radnje));
+
+        if (API_URL) {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "spremiRadnju", pin: ADMIN_PIN, radnja: podaci })
+          });
+          const json = await res.json();
+          if (json.status !== "ok") throw new Error(json.message || "Greška pri snimanju na server.");
+        }
+
+        crtajListuRadnji();
+        prikaziLinkRadnje(podaci.id);
+        $("ui-poruka").className = "msg ok";
+        $("ui-poruka").textContent = `Radnja "${podaci.naziv}" je sačuvana.`;
+      } catch (err) {
+        $("ui-poruka").className = "msg err";
+        $("ui-poruka").textContent = "Greška: " + err.message;
+      }
+    });
+
+    function duplirajRadnju() {
+      $("f-id").value = ($("f-id").value || "nova-radnja") + "-kopija";
+      $("f-naziv").value = ($("f-naziv").value || "Nova radnja") + " (kopija)";
+      aktivniId = "";
+      $("ui-forma-naslov").textContent = "Nova radnja (kopija)";
+      $("ui-link-radnje").classList.add("hidden");
+    }
+
+    async function obrisiTrenutnuRadnju() {
+      if (!aktivniId) return;
+      if (!confirm(`Obrisati radnju "${aktivniId}"?`)) return;
+      radnje = radnje.filter(x => x.id !== aktivniId);
+      localStorage.setItem("admin_radnje_lista", JSON.stringify(radnje));
+      if (API_URL) {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "obrisiRadnju", pin: ADMIN_PIN, id: aktivniId })
+        });
+      }
+      novaRadnjaForma();
+    }
+
+    function izveziJSON() {
+      const blob = new Blob([JSON.stringify(radnje, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "radnje_konfiguracija.json";
+      a.click();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      crtajPoljaDana();
+      if (API_URL) $("in-api").value = API_URL;
+      if (ADMIN_PIN) {
+        $("login").classList.add("hidden");
+        ucitajRadnje();
+      }
+    });
+  </script>
+</body>
+</html>
