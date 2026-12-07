@@ -25,7 +25,7 @@
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
     }
     .login-box {
-      background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 360px;
+      background: #fff; border-radius: 14px; padding: 24px; width: 100%; max-width: 380px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
     }
 
@@ -66,7 +66,7 @@
     .check-row { flex-direction: row; align-items: center; gap: 8px; padding-top: 8px; }
     .check-row input { width: auto; }
 
-    input, select, textarea {
+    input, select {
       width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
       font-size: 0.92rem; color: var(--navy); background: #fff;
     }
@@ -106,7 +106,7 @@
     }
     .badge {
       display: inline-block; padding: 3px 8px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700;
+      font-size: 0.76rem; font-weight: 700; margin-top: 4px;
     }
     .b-wait { background: #fef3c7; color: var(--warn); }
     .b-ok { background: #dcfce7; color: var(--ok); }
@@ -119,14 +119,14 @@
     <div class="login-box">
       <h2 style="margin:0 0 6px">Prijava u admin panel</h2>
       <p style="margin:0 0 12px; color:#64748b; font-size:0.86rem">
-        Unesite <strong>glavni admin PIN</strong> (za sve radnje) ili <strong>PIN svoje radnje</strong> (za potvrdu termina te radnje).
+        Unesite <strong>glavni admin PIN</strong> ili <strong>PIN svoje radnje</strong> i Google Apps Script Web App URL.
       </p>
       <label style="margin-bottom:10px">
         PIN *
         <input type="password" id="in-pin" placeholder="Unesite PIN" />
       </label>
       <label style="margin-bottom:12px">
-        Apps Script Web App URL (opcionalno)
+        Apps Script Web App URL *
         <input type="text" id="in-api" placeholder="https://script.google.com/macros/s/.../exec" />
       </label>
       <div id="login-err" class="err" style="min-height:20px; margin-bottom:8px;"></div>
@@ -140,29 +140,25 @@
         <img src="https://i.ibb.co/6RKCBX1q/sl.jpg" alt="CoreFlow Lab" />
       </a>
       <div>
-        <h1>Admin panel – Radnje i potvrda termina</h1>
-        <small id="ui-mode">Režim rada: učitavanje...</small>
+        <h1>Admin panel – Google Sheets & Termini</h1>
+        <small id="ui-mode">Povezivanje...</small>
       </div>
     </div>
     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="btn g s" id="btn-nova-radnja" onclick="novaRadnjaForma()">+ Nova radnja</button>
-      <button class="btn l s" onclick="izveziJSON()">Preuzmi JSON</button>
+      <button class="btn g s hidden" id="btn-nova-radnja" onclick="novaRadnjaForma()">+ Nova radnja</button>
       <button class="btn l s" onclick="odjaviAdmin()">Odjava</button>
     </div>
   </header>
 
   <div class="wrap">
     <div class="layout">
-      <!-- LIJEVA KOLONA: LISTA RADNJI -->
       <div class="card">
         <h2>Dostupne radnje</h2>
         <div id="ui-lista-radnji"></div>
       </div>
 
-      <!-- DESNA KOLONA -->
       <div>
-        <!-- PANEL ZA POTVRDU I PRAĆENJE TERMINA -->
-        <div class="card" id="card-termini">
+        <div class="card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:12px;">
             <h2 style="margin:0; border:none; padding:0;">Termini odabrane radnje</h2>
             <button type="button" class="btn l s" onclick="ucitajTermineRadnje()">Osvježi termine</button>
@@ -170,9 +166,8 @@
           <div id="ui-lista-termina"></div>
         </div>
 
-        <!-- FORMA ZA PODEŠAVANJE RADNJE -->
         <form id="forma-radnja" class="card">
-          <h2 id="ui-forma-naslov">Nova radnja</h2>
+          <h2 id="ui-forma-naslov">Podešavanja radnje</h2>
 
           <div class="grid-2">
             <label>
@@ -232,7 +227,7 @@
             </label>
           </div>
 
-          <div class="grid-2" id="wrap-dodatno-cfg" style="margin-top:10px">
+          <div class="grid-2" style="margin-top:10px">
             <label>
               Naziv dodatnog polja
               <input type="text" id="f-dodatno-naziv" placeholder="Npr. Vozilo / tablice ili Tip usluge" />
@@ -251,9 +246,9 @@
           <button type="button" class="btn l s" onclick="dodajRedUsluge()">+ Dodaj uslugu</button>
 
           <div class="bar">
-            <button type="submit" class="btn g">Sačuvaj radnju</button>
-            <button type="button" class="btn l" id="btn-dupliraj" onclick="duplirajRadnju()">Dupliraj kao novu</button>
-            <button type="button" class="btn r" id="btn-obrisi" onclick="obrisiTrenutnuRadnju()">Obriši radnju</button>
+            <button type="submit" class="btn g">Sačuvaj u Google Sheets</button>
+            <button type="button" class="btn l hidden" id="btn-dupliraj" onclick="duplirajRadnju()">Dupliraj kao novu</button>
+            <button type="button" class="btn r hidden" id="btn-obrisi" onclick="obrisiTrenutnuRadnju()">Obriši radnju</button>
           </div>
 
           <div id="ui-link-radnje" class="link-box hidden"></div>
@@ -264,8 +259,8 @@
   </div>
 
   <script>
-    // Glavni PIN za kreiranje novih radnji (možeš promijeniti po želji)
-    const MASTER_PIN = "1234";
+    // Ovdje možeš zalijepiti svoj Google Apps Script Web App URL (/exec)
+    const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycbyncblcOEucoD4OFloy8GLkCdO_L7_1i7QCXb4RNuY320TIRuHRxYrhgfCc52p1tywz/exec";
 
     const DANI = [
       { d: 1, naziv: "Ponedjeljak", defaultSatnice: "08:00, 09:00, 10:00, 11:00, 12:00, 13:00, 14:00, 15:00, 16:00" },
@@ -278,9 +273,8 @@
     ];
 
     let ADMIN_PIN = sessionStorage.getItem("admin_pin") || "";
-    let API_URL = sessionStorage.getItem("admin_api") || "";
-    let sveRadnje = [];
-    let vidljiveRadnje = [];
+    let API_URL = localStorage.getItem("apps_script_url") || DEFAULT_API_URL;
+    let radnje = [];
     let aktivniId = "";
     let jeGlavniAdmin = false;
 
@@ -313,25 +307,15 @@
     async function prijaviAdmin() {
       const pin = $("in-pin").value.trim();
       const api = $("in-api").value.trim();
-      if (!pin) {
-        $("login-err").textContent = "Unesite PIN.";
+      if (!pin || !api) {
+        $("login-err").textContent = "Unesite i PIN i Apps Script URL.";
         return;
       }
-
-      const lokalne = JSON.parse(localStorage.getItem("admin_radnje_lista") || "[]");
-      const postojiRadnjaSaPinom = lokalne.some(r => String(r.adminPin || "").trim() === pin);
-
-      if (!api && pin !== MASTER_PIN && !postojiRadnjaSaPinom) {
-        $("login-err").textContent = "Pogrešan PIN. Unesite glavni PIN ili PIN svoje radnje.";
-        return;
-      }
-
-      $("login-err").textContent = "";
+      $("login-err").textContent = "Provjera podataka...";
       ADMIN_PIN = pin;
       API_URL = api;
       sessionStorage.setItem("admin_pin", ADMIN_PIN);
-      sessionStorage.setItem("admin_api", API_URL);
-      $("login").classList.add("hidden");
+      localStorage.setItem("apps_script_url", API_URL);
       await ucitajRadnje();
     }
 
@@ -343,68 +327,59 @@
     }
 
     async function ucitajRadnje() {
-      const localKey = "admin_radnje_lista";
-      if (!API_URL) {
-        sveRadnje = JSON.parse(localStorage.getItem(localKey) || "[]");
-      } else {
-        try {
-          const res = await fetch(`${API_URL}?action=getRadnje&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`);
-          const json = await res.json();
-          if (json.pin) {
-            $("login-err").textContent = "Pogrešan PIN.";
-            odjaviAdmin();
-            return;
-          }
-          sveRadnje = Array.isArray(json.radnje) ? json.radnje : [];
-          localStorage.setItem(localKey, JSON.stringify(sveRadnje));
-        } catch (e) {
-          $("ui-poruka").className = "msg err";
-          $("ui-poruka").textContent = "Greška pri učitavanju radnji: " + e.message;
+      try {
+        const res = await fetch(`${API_URL}?action=getRadnje&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status !== "ok") {
+          $("login-err").textContent = json.message || "Pogrešan PIN.";
+          odjaviAdmin();
           return;
         }
-      }
 
-      jeGlavniAdmin = (ADMIN_PIN === MASTER_PIN);
-      vidljiveRadnje = jeGlavniAdmin
-        ? sveRadnje
-        : sveRadnje.filter(r => String(r.adminPin || "").trim() === ADMIN_PIN);
+        $("login").classList.add("hidden");
+        $("login-err").textContent = "";
 
-      $("btn-nova-radnja").classList.toggle("hidden", !jeGlavniAdmin);
-      $("btn-dupliraj").classList.toggle("hidden", !jeGlavniAdmin);
-      $("btn-obrisi").classList.toggle("hidden", !jeGlavniAdmin);
-      $("f-id").readOnly = !jeGlavniAdmin;
+        radnje = Array.isArray(json.radnje) ? json.radnje : [];
+        jeGlavniAdmin = (json.role === "master");
 
-      $("ui-mode").textContent = jeGlavniAdmin
-        ? `Glavni admin režim • Ukupno radnji: ${sveRadnje.length}`
-        : `Vlasnik radnje • Prijavljeni PIN: ${ADMIN_PIN}`;
+        $("btn-nova-radnja").classList.toggle("hidden", !jeGlavniAdmin);
+        $("btn-dupliraj").classList.toggle("hidden", !jeGlavniAdmin);
+        $("btn-obrisi").classList.toggle("hidden", !jeGlavniAdmin);
+        $("f-id").readOnly = !jeGlavniAdmin;
 
-      crtajListuRadnji();
-      if (vidljiveRadnje.length) {
-        popuniFormu(vidljiveRadnje[0]);
-      } else if (jeGlavniAdmin) {
-        novaRadnjaForma();
-      } else {
-        $("login-err").textContent = "Nijedna radnja ne odgovara unesenom PIN-u.";
-        odjaviAdmin();
+        $("ui-mode").textContent = jeGlavniAdmin
+          ? `Google Sheets • Glavni admin (${radnje.length} radnji)`
+          : `Google Sheets • Vlasnik radnje (PIN: ${ADMIN_PIN})`;
+
+        crtajListuRadnji();
+        if (radnje.length) {
+          const postojeca = radnje.find(r => r.id === aktivniId) || radnje[0];
+          popuniFormu(postojeca);
+        } else if (jeGlavniAdmin) {
+          novaRadnjaForma();
+        }
+      } catch (e) {
+        $("login-err").textContent = "Greška pri povezivanju na Google Sheets: " + e.message;
+        $("login").classList.remove("hidden");
       }
     }
 
     function crtajListuRadnji() {
-      if (!vidljiveRadnje.length) {
+      if (!radnje.length) {
         $("ui-lista-radnji").innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Još nema dodanih radnji. Klikni „+ Nova radnja“.</p>`;
         return;
       }
-      $("ui-lista-radnji").innerHTML = vidljiveRadnje.map(r => `
+      $("ui-lista-radnji").innerHTML = radnje.map(r => `
         <div class="shop-item ${r.id === aktivniId ? "active" : ""}" onclick="odaberiRadnju('${r.id}')">
           <b>${r.naziv}</b>
-          <small>ID: ${r.id} • PIN radnje: ${r.adminPin || "nije postavljen"}</small>
+          <small>ID: ${r.id} • PIN radnje: ${r.adminPin || ""}</small>
           <small>${r.lokacija || ""} • Usluga: ${(r.usluge || []).length}</small>
         </div>
       `).join("");
     }
 
     function odaberiRadnju(id) {
-      const r = vidljiveRadnje.find(x => x.id === id);
+      const r = radnje.find(x => x.id === id);
       if (r) popuniFormu(r);
     }
 
@@ -430,14 +405,14 @@
       $("ui-usluge-lista").innerHTML = "";
       dodajRedUsluge();
       $("ui-link-radnje").classList.add("hidden");
-      $("ui-lista-termina").innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Prvo sačuvajte radnju da biste pratili njene termine.</p>`;
+      $("ui-lista-termina").innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Sačuvajte radnju da biste pratili njene termine.</p>`;
       $("ui-poruka").textContent = "";
       crtajListuRadnji();
     }
 
     function popuniFormu(r) {
       aktivniId = r.id;
-      $("ui-forma-naslov").textContent = `Podešavanja radnje: ${r.naziv}`;
+      $("ui-forma-naslov").textContent = `Podešavanja: ${r.naziv}`;
       $("f-id").value = r.id || "";
       $("f-naziv").value = r.naziv || "";
       $("f-radnja-pin").value = r.adminPin || "";
@@ -480,46 +455,57 @@
       $("ui-link-radnje").innerHTML = `<strong>Link stranice za rezervaciju ove radnje:</strong><br /><a href="${url}" target="_blank" rel="noopener">${url}</a>`;
     }
 
-    function ucitajTermineRadnje() {
+    async function ucitajTermineRadnje() {
       const box = $("ui-lista-termina");
       if (!aktivniId) {
         box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Izaberite radnju za pregled termina.</p>`;
         return;
       }
-      const key = `termini_${aktivniId}`;
-      const termini = JSON.parse(localStorage.getItem(key) || "[]");
-      if (!termini.length) {
-        box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Trenutno nema poslanih zahtjeva za termine.</p>`;
-        return;
-      }
+      box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Učitavanje termina iz tabele...</p>`;
+      try {
+        const res = await fetch(`${API_URL}?action=getTermini&radnjaId=${encodeURIComponent(aktivniId)}&_t=${Date.now()}`);
+        const json = await res.json();
+        const termini = Array.isArray(json.termini) ? json.termini : [];
+        if (!termini.length) {
+          box.innerHTML = `<p style="color:#64748b; font-size:0.88rem;">Trenutno nema poslanih zahtjeva za termine.</p>`;
+          return;
+        }
 
-      box.innerHTML = termini.map((t, idx) => {
-        const st = String(t.Status || "Na čekanju");
-        const badgeCls = st === "Potvrđeno" ? "b-ok" : (st === "Odbijeno" ? "b-no" : "b-wait");
-        return `
-          <div class="termin-item">
-            <div>
-              <strong>${t.Datum} u ${t.Vrijeme}</strong> • <span>${t.Musterija}</span> (${t.Telefon})<br />
-              <small style="color:#475569">${t.Usluga || ""}</small><br />
-              <span class="badge ${badgeCls}">${st}</span>
+        box.innerHTML = termini.map(t => {
+          const st = String(t.Status || "Na čekanju");
+          const badgeCls = st === "Potvrđeno" ? "b-ok" : (st === "Odbijeno" ? "b-no" : "b-wait");
+          return `
+            <div class="termin-item">
+              <div>
+                <strong>${t.Datum} u ${t.Vrijeme}</strong> • <span>${t.Musterija}</span> (${t.Telefon})<br />
+                <small style="color:#475569">${t.Usluga || ""}</small><br />
+                <span class="badge ${badgeCls}">${st}</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn g s" onclick="promijeniStatusTermina('${t.terminId}', 'Potvrđeno')">Potvrdi</button>
+                <button type="button" class="btn r s" onclick="promijeniStatusTermina('${t.terminId}', 'Odbijeno')">Odbij</button>
+              </div>
             </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn g s" onclick="promijeniStatusTermina(${idx}, 'Potvrđeno')">Potvrdi</button>
-              <button type="button" class="btn r s" onclick="promijeniStatusTermina(${idx}, 'Odbijeno')">Odbij</button>
-            </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      } catch (e) {
+        box.innerHTML = `<p class="err">Greška pri učitavanju termina: ${e.message}</p>`;
+      }
     }
 
-    function promijeniStatusTermina(index, noviStatus) {
-      if (!aktivniId) return;
-      const key = `termini_${aktivniId}`;
-      const termini = JSON.parse(localStorage.getItem(key) || "[]");
-      if (!termini[index]) return;
-      termini[index].Status = noviStatus;
-      localStorage.setItem(key, JSON.stringify(termini));
-      ucitajTermineRadnje();
+    async function promijeniStatusTermina(terminId, noviStatus) {
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "statusTermina", pin: ADMIN_PIN, terminId, status: noviStatus })
+        });
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "Greška pri promjeni statusa.");
+        await ucitajTermineRadnje();
+      } catch (e) {
+        alert(e.message);
+      }
     }
 
     function prikupiPodatkeIzForme() {
@@ -535,9 +521,7 @@
       const radnoVrijeme = {};
       DANI.forEach(x => {
         const raw = $("dan-" + x.d).value.trim();
-        radnoVrijeme[x.d] = raw
-          ? raw.split(",").map(s => s.trim()).filter(Boolean)
-          : [];
+        radnoVrijeme[x.d] = raw ? raw.split(",").map(s => s.trim()).filter(Boolean) : [];
       });
 
       const usluge = [...document.querySelectorAll(".service-row")].map(row => ({
@@ -546,9 +530,7 @@
         cijena: row.querySelector(".u-cijena").value.trim() || "Po dogovoru"
       })).filter(u => u.naziv);
 
-      if (!usluge.length) {
-        throw new Error("Dodajte barem jednu uslugu.");
-      }
+      if (!usluge.length) throw new Error("Dodajte barem jednu uslugu.");
 
       return {
         id,
@@ -575,35 +557,22 @@
 
     $("forma-radnja").addEventListener("submit", async (e) => {
       e.preventDefault();
-      $("ui-poruka").textContent = "";
+      $("ui-poruka").className = "msg";
+      $("ui-poruka").textContent = "Čuvanje u Google Sheets...";
       try {
         const podaci = prikupiPodatkeIzForme();
-        const idx = sveRadnje.findIndex(x => x.id === podaci.id);
-        if (idx >= 0) sveRadnje[idx] = podaci;
-        else sveRadnje.push(podaci);
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "spremiRadnju", pin: ADMIN_PIN, radnja: podaci })
+        });
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "Greška pri snimanju u tabelu.");
+
         aktivniId = podaci.id;
-
-        localStorage.setItem("admin_radnje_lista", JSON.stringify(sveRadnje));
-
-        if (API_URL) {
-          const res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "spremiRadnju", pin: ADMIN_PIN, radnja: podaci })
-          });
-          const json = await res.json();
-          if (json.status !== "ok") throw new Error(json.message || "Greška pri snimanju na server.");
-        }
-
-        vidljiveRadnje = jeGlavniAdmin
-          ? sveRadnje
-          : sveRadnje.filter(r => String(r.adminPin || "").trim() === ADMIN_PIN);
-
-        crtajListuRadnji();
-        prikaziLinkRadnje(podaci.id);
-        ucitajTermineRadnje();
+        await ucitajRadnje();
         $("ui-poruka").className = "msg ok";
-        $("ui-poruka").textContent = `Radnja "${podaci.naziv}" je sačuvana (PIN radnje: ${podaci.adminPin}).`;
+        $("ui-poruka").textContent = `Radnja "${podaci.naziv}" je sačuvana u Google Sheets (PIN radnje: ${podaci.adminPin}).`;
       } catch (err) {
         $("ui-poruka").className = "msg err";
         $("ui-poruka").textContent = "Greška: " + err.message;
@@ -621,33 +590,26 @@
 
     async function obrisiTrenutnuRadnju() {
       if (!aktivniId) return;
-      if (!confirm(`Obrisati radnju "${aktivniId}"?`)) return;
-      sveRadnje = sveRadnje.filter(x => x.id !== aktivniId);
-      localStorage.setItem("admin_radnje_lista", JSON.stringify(sveRadnje));
-      if (API_URL) {
-        await fetch(API_URL, {
+      if (!confirm(`Obrisati radnju "${aktivniId}" iz Google Sheets?`)) return;
+      try {
+        const res = await fetch(API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "obrisiRadnju", pin: ADMIN_PIN, id: aktivniId })
         });
+        const json = await res.json();
+        if (json.status !== "ok") throw new Error(json.message || "Greška pri brisanju.");
+        aktivniId = "";
+        await ucitajRadnje();
+      } catch (e) {
+        alert(e.message);
       }
-      vidljiveRadnje = jeGlavniAdmin ? sveRadnje : [];
-      novaRadnjaForma();
-    }
-
-    function izveziJSON() {
-      const blob = new Blob([JSON.stringify(vidljiveRadnje, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "radnje_konfiguracija.json";
-      a.click();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       crtajPoljaDana();
       if (API_URL) $("in-api").value = API_URL;
-      if (ADMIN_PIN) {
-        $("login").classList.add("hidden");
+      if (ADMIN_PIN && API_URL) {
         ucitajRadnje();
       }
     });
