@@ -8,89 +8,89 @@
     :root {
       --primary: #0f172a;
       --accent: #0f766e;
-      --bg: #f1f5f9;
+      --bg: #090d16;
       --card: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.4; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
 
-    .top-bar { background: #ffffff; border-bottom: 1px solid #e2e8f0; padding: 6px 12px; }
-    .top-bar-inner { max-width: 680px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .top-brand { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #334155; font-size: 0.78rem; font-weight: 700; }
-    .top-brand img { height: 26px; width: auto; border-radius: 6px; }
+    .top-bar {
+      background: #111827; border-bottom: 1px solid #1f2937; padding: 7px 12px;
+    }
+    .top-bar-inner {
+      max-width: 480px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;
+    }
+    .top-brand {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none; color: #f8fafc; font-size: 0.78rem; font-weight: 700;
+    }
+    .top-brand img { height: 26px; width: auto; border-radius: 6px; background: #fff; padding: 2px; }
+    .admin-link { font-size: 0.78rem; color: #94a3b8; text-decoration: none; font-weight: 700; }
 
-    .header { background: var(--primary); color: #fff; padding: 14px 12px; }
-    .header-inner { max-width: 680px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .wrap { max-width: 480px; margin: 12px auto 24px; padding: 0 10px; }
+
+    .shop-head {
+      background: var(--primary); color: #fff; border-radius: 14px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
     .logo-box {
-      width: 56px; height: 56px; border-radius: 12px; background: #fff;
+      width: 50px; height: 50px; border-radius: 10px; background: #fff;
       display: flex; align-items: center; justify-content: center; padding: 4px; overflow: hidden; flex-shrink: 0;
     }
     .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logo-fallback { color: var(--primary); font-weight: 800; font-size: 0.85rem; text-align: center; }
-    .brand-info { min-width: 0; }
-    .brand-info h1 { margin: 0; font-size: 1.12rem; }
-    .brand-info p { margin: 2px 0 0; color: #e2e8f0; font-size: 0.84rem; }
+    .logo-fb { color: var(--primary); font-weight: 800; font-size: 0.8rem; }
+    .shop-head h1 { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+    .shop-head p { margin: 2px 0 0; font-size: 0.8rem; color: #cbd5e1; }
 
-    .hours-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .hour-pill {
-      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 7px; padding: 3px 8px; font-size: 0.74rem; color: #fff;
-    }
-    .hour-pill.closed { background: rgba(220, 38, 38, 0.34); border-color: rgba(254, 202, 202, 0.5); }
-
-    .container { max-width: 680px; margin: 14px auto 28px; padding: 0 10px; }
     .card {
-      background: var(--card); border: 1px solid #e2e8f0; border-radius: 12px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      background: var(--card); border-radius: 14px; padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
     }
-    .card h2 { margin: 0 0 10px; font-size: 0.98rem; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; font-weight: 700; color: #334155; }
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 700; color: #334155; margin-bottom: 4px; }
     input, select {
-      width: 100%; padding: 10px 11px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 0.95rem; background: #fff; color: var(--text);
+      width: 100%; padding: 10px 11px; border: 1.5px solid var(--border); border-radius: 9px;
+      font-size: 0.94rem; background: #fff; color: var(--text);
     }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-    .date-row { display: grid; grid-template-columns: 1fr repeat(3, auto); gap: 6px; align-items: center; }
-    @media (max-width: 480px) {
-      .date-row { grid-template-columns: 1fr 1fr 1fr; }
-      .date-row input { grid-column: 1 / -1; }
-    }
-    .btn-quick {
-      background: #e2e8f0; color: #1e293b; border: none; border-radius: 8px;
-      padding: 9px 10px; font-weight: 600; font-size: 0.82rem; cursor: pointer;
-    }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 360px) { .row-2 { grid-template-columns: 1fr; } }
 
-    .day-banner { margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; }
-    .day-open { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
-    .day-closed { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
-    .day-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+    .slots-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .slots-label span { font-size: 0.78rem; font-weight: 700; color: #334155; }
+    .slots-label small { font-size: 0.74rem; color: var(--accent); font-weight: 700; }
 
-    .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    @media (min-width: 520px) { .slots-grid { grid-template-columns: repeat(4, 1fr); } }
+    .slots-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .slot-btn {
-      padding: 10px 4px; border-radius: 9px; border: 2px solid var(--accent); background: #f0fdfa;
-      color: #115e59; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: center;
+      padding: 9px 2px; border-radius: 8px; border: 1.5px solid var(--accent); background: #f0fdfa;
+      color: #115e59; font-weight: 700; font-size: 0.86rem; cursor: pointer; text-align: center;
     }
-    .slot-btn small { display: block; font-size: 0.7rem; font-weight: 600; }
     .slot-btn.selected { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .slot-btn:disabled { border-color: #cbd5e1; background: #f1f5f9; color: #94a3b8; cursor: not-allowed; }
+    .slot-btn:disabled { border-color: #e2e8f0; background: #f1f5f9; color: #94a3b8; cursor: not-allowed; text-decoration: line-through; }
 
-    .service-preview { margin-top: 8px; padding: 8px 10px; background: #f8fafc; border: 1px dashed var(--border); border-radius: 8px; font-size: 0.84rem; }
     .btn-submit {
-      width: 100%; margin-top: 12px; padding: 13px 14px; border: none; border-radius: 10px;
+      width: 100%; margin-top: 6px; padding: 12px; border: none; border-radius: 10px;
       background: var(--accent); color: #fff; font-size: 0.98rem; font-weight: 700; cursor: pointer;
     }
-    .result-box { display: none; margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 0.88rem; }
-    .result-wait { display: block; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
-    .result-err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    footer { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 8px 12px 22px; }
-    footer a { color: var(--primary); font-weight: 700; text-decoration: none; }
+    .msg-box { display: none; margin-top: 10px; padding: 12px; border-radius: 10px; font-size: 0.86rem; line-height: 1.4; }
+    .msg-ok { display: block; background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .msg-err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .shop-list-btn {
+      width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #f8fafc; cursor: pointer; font-weight: 700; color: #0f172a;
+    }
+    .shop-list-btn small { display: block; font-weight: 400; color: #64748b; margin-top: 2px; }
+
+    footer { text-align: center; color: #64748b; font-size: 0.74rem; padding: 12px 10px 18px; }
+    footer a { color: #94a3b8; font-weight: 700; text-decoration: none; }
   </style>
 </head>
 <body>
@@ -101,84 +101,87 @@
         <img src="https://i.ibb.co/6RKCBX1q/sl.jpg" alt="CoreFlow Lab" />
         <span>CoreFlow Lab</span>
       </a>
-      <a href="admin.html" style="font-size:0.78rem; color:#64748b; text-decoration:none; font-weight:700;">Admin radnje</a>
+      <a class="admin-link" href="admin.html">Admin prijava →</a>
     </div>
   </div>
 
-  <header class="header">
-    <div class="header-inner">
-      <div class="logo-box">
-        <img id="ui-logo" alt="Logo radnje" />
-        <span id="ui-logo-fallback" class="logo-fallback" style="display:none;">LOGO</span>
-      </div>
-      <div class="brand-info">
-        <h1 id="ui-naziv">Učitavanje radnje...</h1>
-        <p id="ui-podnaslov"></p>
-        <div id="ui-radno-vrijeme" class="hours-strip"></div>
-      </div>
+  <main class="wrap">
+    <!-- EKRAN KADA LINK NEMA ?radnja=... -->
+    <div id="view-odabir" class="card" style="display:none;">
+      <h2 style="margin:0 0 6px; font-size:1.05rem;">Online zakazivanje termina</h2>
+      <p style="margin:0 0 12px; font-size:0.84rem; color:#475569;">Odaberite radnju ili otvorite admin panel za upravljanje terminima:</p>
+      <div id="ui-lista-svih-radnji"></div>
+      <a href="admin.html" class="btn-submit" style="display:block; text-align:center; text-decoration:none; margin-top:10px; background:#0f172a;">Ulaz za vlasnike radnji (Admin)</a>
     </div>
-  </header>
 
-  <main class="container">
-    <form id="forma-rezervacija" novalidate>
-      <div class="card">
-        <h2>1. Odaberite uslugu</h2>
-        <label>
-          Usluga *
-          <select id="in-usluga" required></select>
-        </label>
-        <div id="ui-usluga-detalji" class="service-preview"></div>
-      </div>
-
-      <div class="card">
-        <h2>2. Datum (dd-mm-yyyy) i termin</h2>
-        <label>
-          Datum termina *
-          <div class="date-row">
-            <input type="text" id="in-datum" placeholder="dd-mm-yyyy" maxlength="10" inputmode="numeric" required />
-            <button type="button" class="btn-quick" onclick="postaviPomakDana(0)">Danas</button>
-            <button type="button" class="btn-quick" onclick="postaviPomakDana(1)">Sutra</button>
-            <button type="button" class="btn-quick" onclick="pomjeriDatumZaJedanDan()">+1 dan</button>
-          </div>
-        </label>
-        <div id="ui-status-dana" class="day-banner day-open"></div>
-        <div id="ui-slotovi" class="slots-grid"></div>
-      </div>
-
-      <div class="card">
-        <h2>3. Vaši podaci</h2>
-        <div class="grid-2">
-          <label>
-            Ime i prezime *
-            <input type="text" id="in-ime" placeholder="Unesite ime i prezime" required />
-          </label>
-          <label>
-            Broj telefona *
-            <input type="tel" id="in-telefon" placeholder="Npr. 061 123 456" required />
-          </label>
-          <label id="wrap-dodatno">
-            <span id="lbl-dodatno">Dodatni podatak</span>
-            <input type="text" id="in-dodatno" />
-          </label>
-          <label>
-            Napomena (opcionalno)
-            <input type="text" id="in-napomena" placeholder="Dodatna napomena" />
-          </label>
+    <!-- FORMA ZA REZERVACIJU ODABRANE RADNJE -->
+    <div id="view-forma" style="display:none;">
+      <div class="shop-head">
+        <div class="logo-box">
+          <img id="ui-logo" alt="Logo" />
+          <span id="ui-logo-fb" class="logo-fb" style="display:none;">LOGO</span>
         </div>
-        <button type="submit" id="btn-potvrdi" class="btn-submit">Pošalji zahtjev za termin</button>
-        <div id="ui-rezultat" class="result-box"></div>
+        <div>
+          <h1 id="ui-naziv">Učitavanje...</h1>
+          <p id="ui-podnaslov"></p>
+        </div>
       </div>
-    </form>
+
+      <form id="forma-rezervacija" class="card" novalidate>
+        <div class="field">
+          <label for="in-usluga">Usluga *</label>
+          <select id="in-usluga" required></select>
+        </div>
+
+        <div class="field">
+          <label for="in-datum">Datum termina (dd/mm/yyyy) *</label>
+          <select id="in-datum" required></select>
+        </div>
+
+        <div class="field">
+          <div class="slots-label">
+            <span>Slobodni termini *</span>
+            <small id="ui-broj-slobodnih"></small>
+          </div>
+          <div id="ui-slotovi" class="slots-grid"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="in-ime">Ime i prezime *</label>
+            <input type="text" id="in-ime" placeholder="Vaše ime" required />
+          </div>
+          <div class="field">
+            <label for="in-telefon">Telefon (WhatsApp) *</label>
+            <input type="tel" id="in-telefon" placeholder="061 123 456" required />
+          </div>
+        </div>
+
+        <div class="field" id="wrap-dodatno" style="display:none;">
+          <label id="lbl-dodatno" for="in-dodatno">Dodatni podatak</label>
+          <input type="text" id="in-dodatno" />
+        </div>
+
+        <div class="field">
+          <label for="in-napomena">Napomena (opcionalno)</label>
+          <input type="text" id="in-napomena" placeholder="Kratka napomena..." />
+        </div>
+
+        <button type="submit" id="btn-potvrdi" class="btn-submit">Zakaži termin</button>
+        <div id="ui-rezultat" class="msg-box"></div>
+      </form>
+    </div>
   </main>
 
   <footer>
-    Online rezervacija termina • <span id="ui-footer-radnja"></span><br />
     Izrada aplikacije: <a href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener">CoreFlow Lab</a>
   </footer>
 
   <script>
+    // Zalijepi svoj Google Apps Script Web App URL (/exec) ispod:
     const API_URL = "https://script.google.com/macros/s/AKfycbyncblcOEucoD4OFloy8GLkCdO_L7_1i7QCXb4RNuY320TIRuHRxYrhgfCc52p1tywz/exec";
-    const DANI_U_SEDMICI = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
+
+    const DANI_NAZIV = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
     let RADNJA = null;
     let zauzetiTermini = [];
     let odabraniSat = "";
@@ -186,116 +189,123 @@
     const $ = id => document.getElementById(id);
 
     function formatDDMMYYYY(d) {
-      return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+      return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
     }
 
-    function parseStrictDDMMYYYY(str) {
-      const m = String(str || "").trim().match(/^(\d{2})-(\d{2})-(\d{4})$/);
-      if (!m) return null;
-      const dd = Number(m[1]), mm = Number(m[2]), yyyy = Number(m[3]);
-      if (yyyy < 2024 || yyyy > 2100 || mm < 1 || mm > 12) return null;
-      const dt = new Date(yyyy, mm - 1, dd);
-      return (dt.getFullYear() === yyyy && dt.getMonth() === mm - 1 && dt.getDate() === dd) ? dt : null;
+    function normalizujDatum(val) {
+      const s = String(val || "").trim();
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+      if (/^\d{2}-\d{2}-\d{4}$/.test(s)) return s.replace(/-/g, "/");
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) return formatDDMMYYYY(d);
+      return s;
     }
 
-    function maskirajDatum(el) {
-      const dig = el.value.replace(/\D/g, "").slice(0, 8);
-      if (dig.length > 4) el.value = `${dig.slice(0, 2)}-${dig.slice(2, 4)}-${dig.slice(4)}`;
-      else if (dig.length > 2) el.value = `${dig.slice(0, 2)}-${dig.slice(2)}`;
-      else el.value = dig;
+    function normalizujVrijeme(val) {
+      const s = String(val || "").trim();
+      const m = s.match(/(\d{1,2}:\d{2})/);
+      return m ? m[1].padStart(5, "0") : s;
     }
 
-    function postaviPomakDana(dana) {
-      const d = new Date();
-      d.setDate(d.getDate() + dana);
-      $("in-datum").value = formatDDMMYYYY(d);
-      odabraniSat = "";
-      osvjeziTermine();
-    }
-
-    function pomjeriDatumZaJedanDan() {
-      const d = parseStrictDDMMYYYY($("in-datum").value) || new Date();
-      d.setDate(d.getDate() + 1);
-      $("in-datum").value = formatDDMMYYYY(d);
-      odabraniSat = "";
-      osvjeziTermine();
-    }
-
-    async function ucitajKonfiguracijuRadnje() {
+    async function init() {
       const scriptUrl = API_URL || localStorage.getItem("apps_script_url") || "";
+      const params = new URLSearchParams(location.search);
+      const trazeniId = (params.get("radnja") || "").trim();
+
       if (!scriptUrl) {
-        $("ui-naziv").textContent = "Nije postavljen Apps Script URL";
-        $("ui-podnaslov").textContent = "Upišite API_URL u index.html.";
+        $("view-odabir").style.display = "block";
+        $("ui-lista-svih-radnji").innerHTML = `<p style="color:#dc2626; font-size:0.84rem;">Nije upisan Apps Script URL u index.html.</p>`;
         return;
       }
-
-      const params = new URLSearchParams(location.search);
-      const trazeniId = params.get("radnja") || "";
 
       try {
         const res = await fetch(`${scriptUrl}?action=getRadnje&_t=${Date.now()}`);
         const json = await res.json();
         const lista = Array.isArray(json.radnje) ? json.radnje : [];
-        RADNJA = trazeniId ? (lista.find(x => x.id === trazeniId) || lista[0]) : lista[0];
+
+        // Ako u linku NEMA ?radnja=..., ne otvara prvu radnju nasumično nego nudi izbor / admin ulaz
+        if (!trazeniId) {
+          $("view-odabir").style.display = "block";
+          if (!lista.length) {
+            $("ui-lista-svih-radnji").innerHTML = `<p style="font-size:0.84rem; color:#64748b;">Još nema dodanih radnji.</p>`;
+          } else {
+            $("ui-lista-svih-radnji").innerHTML = lista.map(r => `
+              <button type="button" class="shop-list-btn" onclick="location.href='index.html?radnja=${encodeURIComponent(r.id)}'">
+                ${r.naziv}
+                <small>${r.lokacija || ""} • Tel: ${r.telefon || ""}</small>
+              </button>
+            `).join("");
+          }
+          return;
+        }
+
+        RADNJA = lista.find(x => x.id === trazeniId);
+        if (!RADNJA) {
+          $("view-odabir").style.display = "block";
+          $("ui-lista-svih-radnji").innerHTML = `<p style="color:#dc2626; font-size:0.85rem;">Tražena radnja nije pronađena.</p>`;
+          return;
+        }
+
+        $("view-forma").style.display = "block";
+        primijeniRadnju();
+        await ucitajZauzete();
       } catch (e) {
-        $("ui-naziv").textContent = "Greška pri učitavanju radnje";
-        $("ui-podnaslov").textContent = e.message;
-        return;
+        $("view-odabir").style.display = "block";
+        $("ui-lista-svih-radnji").innerHTML = `<p style="color:#dc2626; font-size:0.84rem;">Greška pri učitavanju: ${e.message}</p>`;
       }
-
-      if (!RADNJA) {
-        $("ui-naziv").textContent = "Nema dodane radnje";
-        $("ui-podnaslov").textContent = "Otvorite admin.html i dodajte prvu radnju.";
-        return;
-      }
-
-      primijeniRadnju();
-      await ucitajZauzete();
     }
 
     function primijeniRadnju() {
       document.documentElement.style.setProperty("--primary", RADNJA.primarnaBoja || "#0f172a");
       document.documentElement.style.setProperty("--accent", RADNJA.akcentBoja || "#0f766e");
-      document.title = `Rezervacija – ${RADNJA.naziv}`;
+      document.title = `${RADNJA.naziv} – Rezervacija`;
       $("ui-naziv").textContent = RADNJA.naziv;
-      $("ui-podnaslov").textContent = `${RADNJA.lokacija || ""} • Tel: ${RADNJA.telefon || ""}`;
-      $("ui-footer-radnja").textContent = RADNJA.naziv;
+      $("ui-podnaslov").textContent = `${RADNJA.lokacija || ""} • ${RADNJA.telefon || ""}`;
 
-      const logoImg = $("ui-logo"), fb = $("ui-logo-fallback");
+      const img = $("ui-logo"), fb = $("ui-logo-fb");
       if (RADNJA.logoUrl) {
-        logoImg.src = RADNJA.logoUrl;
-        logoImg.onerror = () => { logoImg.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 6).toUpperCase(); };
+        img.src = RADNJA.logoUrl;
+        img.onerror = () => { img.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 5).toUpperCase(); };
       } else {
-        logoImg.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 6).toUpperCase();
+        img.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 5).toUpperCase();
       }
 
-      const rv = RADNJA.radnoVrijeme || {};
-      const pon = rv[1] || [];
-      const sub = rv[6] || [];
-      $("ui-radno-vrijeme").innerHTML = `
-        <span class="hour-pill">${pon.length ? `Pon–Pet: ${pon[0]} – ${pon[pon.length - 1]}` : "Pon–Pet: po dogovoru"}</span>
-        <span class="hour-pill ${(RADNJA.subotaNeradna || !sub.length) ? "closed" : ""}">${(RADNJA.subotaNeradna || !sub.length) ? "Subota: Neradna" : `Subota: ${sub[0]} – ${sub[sub.length - 1]}`}</span>
-        <span class="hour-pill ${RADNJA.nedjeljaNeradna ? "closed" : ""}">${RADNJA.nedjeljaNeradna ? "Nedjelja: NERADNI DAN" : "Nedjelja: Radna"}</span>
-      `;
-
-      $("in-usluga").innerHTML = (RADNJA.usluge || []).map((u, i) => `<option value="${i}">${u.naziv} (${u.cijena})</option>`).join("");
-      prikaziUslugu();
+      $("in-usluga").innerHTML = (RADNJA.usluge || []).map((u, i) =>
+        `<option value="${i}">${u.naziv} — ${u.cijena} (${u.trajanje})</option>`
+      ).join("");
 
       const dp = RADNJA.dodatnoPolje || {};
-      if (!dp.ukljuci) $("wrap-dodatno").style.display = "none";
-      else {
-        $("wrap-dodatno").style.display = "flex";
+      if (dp.ukljuci) {
+        $("wrap-dodatno").style.display = "block";
         $("lbl-dodatno").textContent = dp.obavezno ? `${dp.naziv} *` : dp.naziv;
         $("in-dodatno").placeholder = dp.placeholder || "";
       }
 
-      postaviPomakDana(0);
+      popuniDropdownDatuma();
     }
 
-    function prikaziUslugu() {
-      const u = (RADNJA.usluge || [])[Number($("in-usluga").value || 0)];
-      if (!u) return;
-      $("ui-usluga-detalji").innerHTML = `<strong>${u.naziv}</strong> • Trajanje: <strong>${u.trajanje}</strong> • Cijena: <strong>${u.cijena}</strong>`;
+    function popuniDropdownDatuma() {
+      const sel = $("in-datum");
+      const rv = RADNJA.radnoVrijeme || {};
+      const opcije = [];
+      const danas = new Date();
+
+      for (let i = 0; i < 21; i++) {
+        const d = new Date(danas.getFullYear(), danas.getMonth(), danas.getDate() + i);
+        const dan = d.getDay();
+        if (dan === 0 && RADNJA.nedjeljaNeradna) continue;
+        if (dan === 6 && RADNJA.subotaNeradna) continue;
+        const satnice = rv[dan] || [];
+        if (!satnice.length) continue;
+
+        const str = formatDDMMYYYY(d);
+        const oznaka = i === 0 ? "Danas" : (i === 1 ? "Sutra" : DANI_NAZIV[dan]);
+        opcije.push(`<option value="${str}">${str} (${oznaka})</option>`);
+      }
+
+      sel.innerHTML = opcije.length
+        ? opcije.join("")
+        : `<option value="">Nema dostupnih radnih dana</option>`;
     }
 
     async function ucitajZauzete() {
@@ -308,139 +318,119 @@
       } catch {
         zauzetiTermini = [];
       }
-      osvjeziTermine();
+      osvjeziSlotove();
     }
 
-    function osvjeziTermine() {
-      if (!RADNJA) return;
-      const raw = $("in-datum").value.trim();
-      const dt = parseStrictDDMMYYYY(raw);
-      const banner = $("ui-status-dana"), grid = $("ui-slotovi");
+    function osvjeziSlotove() {
+      const datumStr = $("in-datum").value;
+      const grid = $("ui-slotovi");
+      if (!datumStr) { grid.innerHTML = ""; return; }
 
-      if (!dt) {
-        banner.className = "day-banner day-warn";
-        banner.textContent = "Unesite datum u formatu dd-mm-yyyy (npr. 08-12-2026).";
-        grid.innerHTML = ""; odabraniSat = ""; return;
-      }
+      const [dd, mm, yyyy] = datumStr.split("/").map(Number);
+      const dt = new Date(yyyy, mm - 1, dd);
+      const satnice = (RADNJA.radnoVrijeme || {})[dt.getDay()] || [];
 
-      const danas = new Date(); danas.setHours(0, 0, 0, 0);
-      if (dt < danas) {
-        banner.className = "day-banner day-closed";
-        banner.textContent = `Datum ${raw} je u prošlosti. Izaberite današnji ili budući datum.`;
-        grid.innerHTML = ""; odabraniSat = ""; return;
-      }
-
-      const dan = dt.getDay(), nazivDana = DANI_U_SEDMICI[dan];
-      if (dan === 0 && RADNJA.nedjeljaNeradna) {
-        banner.className = "day-banner day-closed";
-        banner.textContent = `${raw} (${nazivDana}) – NERADNA NEDJELJA! Radnja ne radi nedjeljom, odaberite drugi datum.`;
-        grid.innerHTML = ""; odabraniSat = ""; return;
-      }
-      if (dan === 6 && RADNJA.subotaNeradna) {
-        banner.className = "day-banner day-closed";
-        banner.textContent = `${raw} (${nazivDana}) – NERADNI DAN! Odaberite radni dan.`;
-        grid.innerHTML = ""; odabraniSat = ""; return;
-      }
-
-      const satnice = (RADNJA.radnoVrijeme || {})[dan] || [];
-      if (!satnice.length) {
-        banner.className = "day-banner day-closed";
-        banner.textContent = `${raw} (${nazivDana}) – Neradni dan.`;
-        grid.innerHTML = ""; odabraniSat = ""; return;
-      }
-
-      const zauzetiSati = new Set(
+      const zauzeti = new Set(
         zauzetiTermini
-          .filter(t => String(t.Datum).trim() === raw && String(t.Status || "").trim() === "Potvrđeno")
-          .map(t => String(t.Vrijeme).trim().slice(0, 5))
+          .filter(t => normalizujDatum(t.Datum) === datumStr && String(t.Status || "").trim() === "Potvrđeno")
+          .map(t => normalizujVrijeme(t.Vrijeme))
       );
-      if (odabraniSat && zauzetiSati.has(odabraniSat)) odabraniSat = "";
 
-      const slobodno = satnice.filter(s => !zauzetiSati.has(s)).length;
-      banner.className = slobodno > 0 ? "day-banner day-open" : "day-banner day-closed";
-      banner.textContent = slobodno > 0
-        ? `${raw} (${nazivDana}) • Slobodno termina: ${slobodno} od ${satnice.length}`
-        : `${raw} (${nazivDana}) • Svi termini su zauzeti.`;
+      if (odabraniSat && zauzeti.has(odabraniSat)) odabraniSat = "";
+      const slobodno = satnice.filter(s => !zauzeti.has(s)).length;
+      $("ui-broj-slobodnih").textContent = `${slobodno} slobodnih`;
 
       grid.innerHTML = satnice.map(sat => {
-        const z = zauzetiSati.has(sat);
+        const z = zauzeti.has(sat);
         const sel = !z && sat === odabraniSat;
         return z
-          ? `<button type="button" class="slot-btn" disabled>${sat}<small>Zauzeto</small></button>`
-          : `<button type="button" class="slot-btn ${sel ? "selected" : ""}" onclick="odaberiSat('${sat}')">${sat}<small>Slobodno</small></button>`;
+          ? `<button type="button" class="slot-btn" disabled>${sat}</button>`
+          : `<button type="button" class="slot-btn ${sel ? "selected" : ""}" onclick="odaberiSat('${sat}')">${sat}</button>`;
       }).join("");
     }
 
-    function odaberiSat(s) { odabraniSat = s; osvjeziTermine(); }
+    function odaberiSat(sat) {
+      odabraniSat = sat;
+      osvjeziSlotove();
+    }
 
-    $("in-datum").addEventListener("input", () => { maskirajDatum($("in-datum")); odabraniSat = ""; osvjeziTermine(); });
-    $("in-usluga").addEventListener("change", prikaziUslugu);
+    $("in-datum").addEventListener("change", () => {
+      odabraniSat = "";
+      osvjeziSlotove();
+    });
 
     $("forma-rezervacija").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!RADNJA) return;
       const scriptUrl = API_URL || localStorage.getItem("apps_script_url") || "";
-      const rez = $("ui-rezultat"); rez.className = "result-box"; rez.innerHTML = "";
+      const rez = $("ui-rezultat");
+      rez.className = "msg-box";
+      rez.innerHTML = "";
 
-      const datum = $("in-datum").value.trim();
-      const dt = parseStrictDDMMYYYY(datum);
-      if (!dt) { rez.className = "result-box result-err"; rez.textContent = "Datum mora biti u formatu dd-mm-yyyy."; return; }
-      if (dt.getDay() === 0 && RADNJA.nedjeljaNeradna) { rez.className = "result-box result-err"; rez.textContent = "Nedjelja je neradni dan. Odaberite drugi datum."; return; }
-      if (!odabraniSat) { rez.className = "result-box result-err"; rez.textContent = "Odaberite slobodan termin."; return; }
+      const datum = $("in-datum").value;
+      if (!datum || !odabraniSat) {
+        rez.className = "msg-box msg-err";
+        rez.textContent = "Odaberite datum i slobodan termin.";
+        return;
+      }
 
-      const ime = $("in-ime").value.trim(), telefon = $("in-telefon").value.trim();
-      const dodatno = $("in-dodatno").value.trim(), napomena = $("in-napomena").value.trim();
+      const ime = $("in-ime").value.trim();
+      const telefon = $("in-telefon").value.trim();
+      const dodatno = $("in-dodatno").value.trim();
+      const napomena = $("in-napomena").value.trim();
       const dp = RADNJA.dodatnoPolje || {};
       const usluga = (RADNJA.usluge || [])[Number($("in-usluga").value || 0)]?.naziv || "Usluga";
 
       if (!ime || !telefon || (dp.ukljuci && dp.obavezno && !dodatno)) {
-        rez.className = "result-box result-err"; rez.textContent = "Popunite sva obavezna polja (*)."; return;
+        rez.className = "msg-box msg-err";
+        rez.textContent = "Unesite ime, broj telefona i obavezna polja.";
+        return;
       }
-
-      const zapis = {
-        action: "dodajTermin",
-        radnjaId: RADNJA.id,
-        Datum: datum,
-        Vrijeme: odabraniSat,
-        Musterija: ime,
-        Telefon: telefon,
-        Usluga: [usluga, dodatno, napomena].filter(Boolean).join(" | ")
-      };
 
       const btn = $("btn-potvrdi");
       btn.disabled = true;
-      btn.textContent = "Slanje zahtjeva...";
+      btn.textContent = "Slanje...";
 
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(zapis)
+          body: JSON.stringify({
+            action: "dodajTermin",
+            radnjaId: RADNJA.id,
+            Datum: datum,
+            Vrijeme: odabraniSat,
+            Musterija: ime,
+            Telefon: telefon,
+            Usluga: [usluga, dodatno, napomena].filter(Boolean).join(" | ")
+          })
         });
         const json = await res.json();
-        if (json.status !== "ok") throw new Error(json.message || "Greška pri slanju zahtjeva.");
+        if (json.status !== "ok") throw new Error(json.message || "Greška pri slanju.");
 
-        rez.className = "result-box result-wait";
+        rez.className = "msg-box msg-ok";
         rez.innerHTML = `
-          <strong>Zahtjev za termin je upisan — čeka potvrdu radnje!</strong><br />
-          Radnja: <strong>${RADNJA.naziv}</strong><br />
-          Termin: <strong>${datum} u ${odabraniSat}</strong> • <strong>${usluga}</strong><br />
-          <small>Termin postaje zauzet tek nakon potvrde u admin panelu.</small>
+          <strong>Hvala Vam, ${ime}!</strong><br />
+          Vaš zahtjev za termin u radnji <strong>${RADNJA.naziv}</strong> za datum <strong>${datum}</strong> u <strong>${odabraniSat}</strong> (${usluga}) je uspješno zaprimljen.<br />
+          Potvrdu termina ćete uskoro dobiti na WhatsApp.
         `;
 
-        $("in-ime").value = ""; $("in-telefon").value = ""; $("in-dodatno").value = ""; $("in-napomena").value = "";
+        $("in-ime").value = "";
+        $("in-telefon").value = "";
+        $("in-dodatno").value = "";
+        $("in-napomena").value = "";
         odabraniSat = "";
         await ucitajZauzete();
       } catch (err) {
-        rez.className = "result-box result-err";
+        rez.className = "msg-box msg-err";
         rez.textContent = "Greška: " + err.message;
       } finally {
         btn.disabled = false;
-        btn.textContent = "Pošalji zahtjev za termin";
+        btn.textContent = "Zakaži termin";
       }
     });
 
-    document.addEventListener("DOMContentLoaded", ucitajKonfiguracijuRadnje);
+    document.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
 </html>
