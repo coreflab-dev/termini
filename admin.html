@@ -281,6 +281,27 @@
       .replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z").replace(/đ/g, "dj")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
+    function ocistiDatum(val) {
+      const s = String(val || "").trim();
+      if (/^\d{2}-\d{2}-\d{4}$/.test(s)) return s;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
+      }
+      return s;
+    }
+
+    function ocistiVrijeme(val) {
+      const s = String(val || "").trim();
+      const m = s.match(/(\d{1,2}:\d{2})/);
+      if (m) return m[1].padStart(5, "0");
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      return s;
+    }
+
     function formatTelZaWA(tel) {
       let c = String(tel || "").replace(/\D/g, "");
       if (!c) return "";
@@ -487,9 +508,11 @@
         box.innerHTML = trenutniTermini.map(t => {
           const st = String(t.Status || "Na čekanju");
           const badgeCls = st === "Potvrđeno" ? "b-ok" : (st === "Odbijeno" ? "b-no" : "b-wait");
+          const dat = ocistiDatum(t.Datum);
+          const vri = ocistiVrijeme(t.Vrijeme);
 
-          const msgPotvrda = `Poštovani/a ${t.Musterija}, vaš termin u ${nazivRadnje} (${t.Datum} u ${t.Vrijeme} – ${t.Usluga}) je POTVRĐEN.`;
-          const msgOtkaz = `Poštovani/a ${t.Musterija}, nažalost termin u ${nazivRadnje} (${t.Datum} u ${t.Vrijeme} – ${t.Usluga}) je OTKAZAN / nije dostupan. Javite se za drugi termin.`;
+          const msgPotvrda = `Poštovani/a ${t.Musterija}, vaš termin u radnji ${nazivRadnje} za datum ${dat} u ${vri} je potvrđen.`;
+          const msgOtkaz = `Poštovani/a ${t.Musterija}, vaš termin u radnji ${nazivRadnje} za datum ${dat} u ${vri} je otkazan.`;
 
           const waPotvrdi = napraviWaLink(t.Telefon, msgPotvrda);
           const waOtkazi = napraviWaLink(t.Telefon, msgOtkaz);
@@ -497,7 +520,7 @@
           return `
             <div class="termin-item">
               <div>
-                <strong>${t.Datum} u ${t.Vrijeme}</strong> • <span>${t.Musterija}</span> (${t.Telefon})<br />
+                <strong>${dat} u ${vri}</strong> • <span>${t.Musterija}</span> (${t.Telefon})<br />
                 <small style="color:#475569">${t.Usluga || ""}</small><br />
                 <span class="badge ${badgeCls}">${st}</span>
               </div>
