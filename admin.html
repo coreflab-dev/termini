@@ -395,12 +395,12 @@
     }
 
     function prikaziLinkRadnje(id) {
-      if (!id) { $("ui-link-radnje").classList.add("hidden"); return; }
-      const base = location.href.replace(/admin\.html.*$/i, "");
-      const url = `${base}index.html?radnja=${encodeURIComponent(id)}`;
-      $("ui-link-radnje").classList.remove("hidden");
-      $("ui-link-radnje").innerHTML = `<strong>Link stranice za rezervaciju ove radnje:</strong><br /><a href="${url}" target="_blank">${url}</a>`;
-    }
+  if (!id) { $("ui-link-radnje").classList.add("hidden"); return; }
+  const base = location.origin + location.pathname.replace(/\/admin(\.html)?$/i, "/");
+  const url = `${base}index.html?radnja=${encodeURIComponent(id)}`;
+  $("ui-link-radnje").classList.remove("hidden");
+  $("ui-link-radnje").innerHTML = `<strong>Link stranice za rezervaciju ove radnje:</strong><br /><a href="${url}" target="_blank">${url}</a>`;
+}
 
     function prikupiPodatkeIzForme() {
       const id = slugify($("f-id").value || $("f-naziv").value);
