@@ -109,7 +109,7 @@
       flex-shrink: 0;
     }
     .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logo-fb { color: var(--primary); font-weight: 800; font-size: 0.78rem; }
+    .logo-fb { color: var(--primary); font-weight: 800; font-size: 0.85rem; }
     .shop-head > div:last-child { min-width: 0; flex: 1; }
     .shop-head h1 {
       margin: 0;
@@ -276,7 +276,7 @@
     <div id="view-forma" style="display:none;">
       <div class="shop-head">
         <div class="logo-box">
-          <img id="ui-logo" alt="Logo" />
+          <img id="ui-logo" alt="Logo radnje" />
           <span id="ui-logo-fb" class="logo-fb" style="display:none;">LOGO</span>
         </div>
         <div>
@@ -365,6 +365,12 @@
       return m ? m[1].padStart(5, "0") : s;
     }
 
+    function napraviInicijale(naziv) {
+      const words = String(naziv || "").trim().split(/\s+/).filter(Boolean);
+      const init = words.map(w => w[0]).join("").slice(0, 3).toUpperCase();
+      return init || "RAD";
+    }
+
     async function init() {
       const scriptUrl = API_URL || localStorage.getItem("apps_script_url") || "";
       const params = new URLSearchParams(location.search);
@@ -386,17 +392,20 @@
           if (!lista.length) {
             $("ui-lista-svih-radnji").innerHTML = `<p style="font-size:0.86rem; color:#64748b;">Trenutno nema dostupnih radnji.</p>`;
           } else {
-            $("ui-lista-svih-radnji").innerHTML = lista.map(r => `
-              <button type="button" class="shop-list-btn" onclick="location.href='index.html?radnja=${encodeURIComponent(r.id)}'">
-                ${r.naziv}
-                <small>${r.lokacija || ""} • Tel: ${r.telefon || ""}</small>
-              </button>
-            `).join("");
+            $("ui-lista-svih-radnji").innerHTML = lista.map(r => {
+              const infoLine = [r.lokacija, r.telefon ? `Tel: ${r.telefon}` : ""].filter(Boolean).join(" • ");
+              return `
+                <button type="button" class="shop-list-btn" onclick="location.href='index.html?radnja=${encodeURIComponent(r.id)}'">
+                  ${r.naziv}
+                  <small>${infoLine}</small>
+                </button>
+              `;
+            }).join("");
           }
           return;
         }
 
-        RADNJA = lista.find(x => x.id === trazeniId);
+        RADNJA = lista.find(x => String(x.id).trim() === trazeniId);
         if (!RADNJA) {
           $("view-odabir").style.display = "block";
           $("ui-lista-svih-radnji").innerHTML = `<p style="color:#dc2626; font-size:0.86rem;">Tražena radnja nije pronađena.</p>`;
@@ -417,14 +426,30 @@
       document.documentElement.style.setProperty("--accent", RADNJA.akcentBoja || "#0f766e");
       document.title = `${RADNJA.naziv} – Rezervacija`;
       $("ui-naziv").textContent = RADNJA.naziv;
-      $("ui-podnaslov").textContent = `${RADNJA.lokacija || ""} • ${RADNJA.telefon || ""}`;
 
-      const img = $("ui-logo"), fb = $("ui-logo-fb");
-      if (RADNJA.logoUrl) {
-        img.src = RADNJA.logoUrl;
-        img.onerror = () => { img.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 5).toUpperCase(); };
+      const loc = String(RADNJA.lokacija || "").trim();
+      const tel = String(RADNJA.telefon || "").trim();
+      $("ui-podnaslov").textContent = [loc, tel ? `Tel: ${tel}` : ""].filter(Boolean).join(" • ");
+
+      const img = $("ui-logo");
+      const fb = $("ui-logo-fb");
+      const logoUrl = String(RADNJA.logoUrl || "").trim();
+      const initials = napraviInicijale(RADNJA.naziv);
+
+      if (logoUrl) {
+        fb.style.display = "none";
+        img.style.display = "block";
+        img.onerror = () => {
+          img.style.display = "none";
+          fb.style.display = "block";
+          fb.textContent = initials;
+        };
+        img.src = logoUrl;
       } else {
-        img.style.display = "none"; fb.style.display = "block"; fb.textContent = RADNJA.naziv.slice(0, 5).toUpperCase();
+        img.removeAttribute("src");
+        img.style.display = "none";
+        fb.style.display = "block";
+        fb.textContent = initials;
       }
 
       $("in-usluga").innerHTML = (RADNJA.usluge || []).map((u, i) =>
@@ -436,6 +461,8 @@
         $("wrap-dodatno").style.display = "block";
         $("lbl-dodatno").textContent = dp.obavezno ? `${dp.naziv} *` : dp.naziv;
         $("in-dodatno").placeholder = dp.placeholder || "";
+      } else {
+        $("wrap-dodatno").style.display = "none";
       }
 
       popuniDropdownDatuma();
