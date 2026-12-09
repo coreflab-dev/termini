@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DEMO – Online Zakazivanje Termina | CoreFlow Lab</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #0f766e;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --ok: #15803d;
+      --bad: #dc2626;
+      --warn: #b45309;
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Zaglavlje sa CoreFlow Lab logom */
+    .top-bar {
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .top-bar-inner {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--primary);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+    .top-brand img {
+      height: 32px;
+      width: auto;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+    .demo-badge {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 12px auto 28px;
+      padding: 0 10px;
+    }
+
+    /* Prebacivanje: Klijent / Admin */
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #e2e8f0;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 10px 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #475569;
+      position: relative;
+    }
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .count-pill {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.74rem;
+    }
+
+    /* Zaglavlje demo radnje */
+    .shop-head {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 10px;
+    }
+    .logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .shop-head h1 { margin: 0; font-size: 1.05rem; }
+    .shop-head p { margin: 2px 0 0; font-size: 0.8rem; color: #cbd5e1; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 11px; }
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 400px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .slots-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .slots-label span { font-size: 0.83rem; font-weight: 700; color: #334155; }
+    .slots-label small { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .slot-btn {
+      padding: 10px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--accent);
+      background: #f0fdfa;
+      color: #115e59;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .slot-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+    .slot-btn:disabled {
+      border-color: #e2e8f0;
+      background: #f1f5f9;
+      color: #94a3b8;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    .btn-submit {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .msg-box {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.4;
+    }
+    .msg-ok { display: block; background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .msg-err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* Admin kartice */
+    .admin-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .admin-head h2 { margin: 0; font-size: 0.98rem; }
+    .btn-reset {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .termin-item {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 9px;
+      background: #f8fafc;
+    }
+    .termin-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .termin-info { font-size: 0.88rem; line-height: 1.4; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .b-wait { background: #fef3c7; color: var(--warn); }
+    .b-ok { background: #dcfce7; color: var(--ok); }
+    .b-no { background: #fee2e2; color: var(--bad); }
+
+    .termin-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .btn-wa {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 8px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-wa.ok { background: var(--accent); }
+    .btn-wa.no { background: var(--bad); }
+
+    .wa-preview {
+      display: none;
+      margin-top: 10px;
+      padding: 11px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      font-size: 0.84rem;
+      color: #065f46;
+    }
+    .wa-preview a {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      background: #16a34a;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    /* Prodajna kartica na dnu */
+    .promo-card {
+      background: var(--primary);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .promo-card strong { font-size: 1rem; display: block; margin-bottom: 4px; color: #fde047; }
+    .promo-card p { margin: 0 0 10px; font-size: 0.84rem; color: #e2e8f0; }
+    .promo-card a {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <a class="top-brand" href="https://coreflab-dev.github.io/coreflowlab/" target="_blank" rel="noopener">
+        <img src="https://i.ibb.co/6RKCBX1q/sl.jpg" alt="CoreFlow Lab" />
+        <span>CoreFlow Lab</span>
+      </a>
+      <span class="demo-badge">INTERAKTIVNI DEMO</span>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="tab-klijent" onclick="prebaciPrikaz('klijent')">
+        1. Pogled klijenta
+      </button>
+      <button type="button" class="mode-btn" id="tab-admin" onclick="prebaciPrikaz('admin')">
+        2. Admin panel <span class="count-pill" id="ui-count">2</span>
+      </button>
+    </div>
+
+    <!-- POGLED KLIJENTA -->
+    <section id="view-klijent">
+      <div class="shop-head">
+        <div class="logo-box">BS</div>
+        <div>
+          <h1>Beauty Studio (Demo radnja)</h1>
+          <p>Sarajevo • 061 000 000 • Radno vrijeme 09:00 – 17:00</p>
+        </div>
+      </div>
+
+      <form id="demo-forma" class="card" novalidate>
+        <div class="field">
+          <label for="in-usluga">Odaberite uslugu *</label>
+          <select id="in-usluga">
+            <option value="Šišanje i feniranje — 30.00 KM (30 min)">Šišanje i feniranje — 30.00 KM (30 min)</option>
+            <option value="Farbanje kose — 60.00 KM (60 min)">Farbanje kose — 60.00 KM (60 min)</option>
+            <option value="Muško šišanje i brada — 20.00 KM (30 min)">Muško šišanje i brada — 20.00 KM (30 min)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="in-datum">Odaberite datum (dd/mm/yyyy) *</label>
+          <select id="in-datum"></select>
+        </div>
+
+        <div class="field">
+          <div class="slots-label">
+            <span>Slobodni termini *</span>
+            <small id="ui-slobodno"></small>
+          </div>
+          <div id="ui-slotovi" class="slots-grid"></div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="in-ime">Ime i prezime *</label>
+            <input type="text" id="in-ime" placeholder="Npr. Selma Kovač" />
+          </div>
+          <div class="field">
+            <label for="in-telefon">Telefon (WhatsApp) *</label>
+            <input type="tel" id="in-telefon" placeholder="061 123 456" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Zakaži demo termin</button>
+        <div id="ui-rezultat" class="msg-box"></div>
+      </form>
+    </section>
+
+    <!-- POGLED ADMIN PANELA -->
+    <section id="view-admin" style="display:none;">
+      <div class="card">
+        <div class="admin-head">
+          <h2>Admin panel (PIN zaštićen)</h2>
+          <button type="button" class="btn-reset" onclick="resetujDemo()">Resetuj demo</button>
+        </div>
+        <p style="margin:0 0 10px; font-size:0.82rem; color:#64748b;">
+          Kliknite <strong>Potvrdi (WA)</strong> ili <strong>Otkaži (WA)</strong> da vidite kako se status mijenja i priprema WhatsApp poruka klijentu.
+        </p>
+
+        <div id="ui-admin-lista"></div>
+        <div id="ui-wa-preview" class="wa-preview"></div>
+      </div>
+    </section>
+
+    <div class="promo-card">
+      <strong>Želite ovakav sistem za vašu radnju?</strong>
+      <p>80 KM jednokratno • Bez mjesečnih pretplata • Spremno za 24h</p>
+      <a href="mailto:core.f.lab@gmail.com?subject=Narudzba%20Online%20Zakazivanje%20Termina">
+        Naruči: core.f.lab@gmail.com
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const SATNICE = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
+    const DANI_NAZIV = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
+    const $ = id => document.getElementById(id);
+
+    let odabraniSat = "";
+    let datumi = [];
+    let demoTermini = [];
+
+    function formatDDMMYYYY(d) {
+      return `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}/${d.getFullYear()}`;
+    }
+
+    function inicijalizujDatume() {
+      const danas = new Date();
+      datumi = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(danas.getFullYear(), danas.getMonth(), danas.getDate() + i);
+        if (d.getDay() === 0) continue;
+        const str = formatDDMMYYYY(d);
+        const oznaka = i === 0 ? "Danas" : (i === 1 ? "Sutra" : DANI_NAZIV[d.getDay()]);
+        datumi.push({ str, oznaka });
+      }
+      $("in-datum").innerHTML = datumi.map(x => `<option value="${x.str}">${x.str} (${x.oznaka})</option>`).join("");
+    }
+
+    function resetujDemo() {
+      inicijalizujDatume();
+      const prviDan = datumi[0] ? datumi[0].str : "09/12/2026";
+      demoTermini = [
+        {
+          id: 1,
+          datum: prviDan,
+          vrijeme: "10:00",
+          musterija: "Amina Hadžić",
+          telefon: "061 234 567",
+          usluga: "Šišanje i feniranje — 30.00 KM",
+          status: "Potvrđeno"
+        },
+        {
+          id: 2,
+          datum: prviDan,
+          vrijeme: "12:00",
+          musterija: "Emir Kovačević",
+          telefon: "062 987 654",
+          usluga: "Muško šišanje i brada — 20.00 KM",
+          status: "Na čekanju"
+        }
+      ];
+      odabraniSat = "";
+      $("ui-wa-preview").style.display = "none";
+      osvjeziSve();
+    }
+
+    function prebaciPrikaz(koji) {
+      const jeKlijent = koji === "klijent";
+      $("view-klijent").style.display = jeKlijent ? "block" : "none";
+      $("view-admin").style.display = jeKlijent ? "none" : "block";
+      $("tab-klijent").classList.toggle("active", jeKlijent);
+      $("tab-admin").classList.toggle("active", !jeKlijent);
+      osvjeziSve();
+    }
+
+    function osvjeziSlotove() {
+      const datum = $("in-datum").value;
+      const zauzeti = new Set(
+        demoTermini
+          .filter(t => t.datum === datum && t.status === "Potvrđeno")
+          .map(t => t.vrijeme)
+      );
+      if (odabraniSat && zauzeti.has(odabraniSat)) odabraniSat = "";
+
+      const slobodni = SATNICE.filter(s => !zauzeti.has(s)).length;
+      $("ui-slobodno").textContent = `${slobodni} slobodnih`;
+
+      $("ui-slotovi").innerHTML = SATNICE.map(sat => {
+        const z = zauzeti.has(sat);
+        const sel = !z && sat === odabraniSat;
+        return z
+          ? `<button type="button" class="slot-btn" disabled>${sat}</button>`
+          : `<button type="button" class="slot-btn ${sel ? "selected" : ""}" onclick="odaberiSat('${sat}')">${sat}</button>`;
+      }).join("");
+    }
+
+    function odaberiSat(sat) {
+      odabraniSat = sat;
+      osvjeziSlotove();
+    }
+
+    function osvjeziAdmin() {
+      $("ui-count").textContent = demoTermini.length;
+      $("ui-admin-lista").innerHTML = demoTermini.map(t => {
+        const cls = t.status === "Potvrđeno" ? "b-ok" : (t.status === "Odbijeno" ? "b-no" : "b-wait");
+        return `
+          <div class="termin-item">
+            <div class="termin-top">
+              <div class="termin-info">
+                <strong>${t.datum} u ${t.vrijeme}</strong> • <strong>${t.musterija}</strong><br />
+                <span>Tel: ${t.telefon}</span><br />
+                <span style="color:#475569">${t.usluga}</span>
+              </div>
+              <span class="badge ${cls}">${t.status}</span>
+            </div>
+            <div class="termin-actions">
+              <button type="button" class="btn-wa ok" onclick="promijeniStatus(${t.id}, 'Potvrđeno')">Potvrdi (WA)</button>
+              <button type="button" class="btn-wa no" onclick="promijeniStatus(${t.id}, 'Odbijeno')">Otkaži (WA)</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function promijeniStatus(id, noviStatus) {
+      const t = demoTermini.find(x => x.id === id);
+      if (!t) return;
+      t.status = noviStatus;
+      osvjeziSve();
+
+      const poruka = noviStatus === "Potvrđeno"
+        ? `Poštovani/a ${t.musterija}, vaš termin u radnji Beauty Studio za datum ${t.datum} u ${t.vrijeme} je potvrđen.`
+        : `Poštovani/a ${t.musterija}, vaš termin u radnji Beauty Studio za datum ${t.datum} u ${t.vrijeme} je otkazan.`;
+
+      let tel = t.telefon.replace(/\D/g, "");
+      if (tel.startsWith("0")) tel = "387" + tel.slice(1);
+      const waLink = `https://wa.me/${tel}?text=${encodeURIComponent(poruka)}`;
+
+      const box = $("ui-wa-preview");
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>Pripremljena WhatsApp poruka za klijenta:</strong><br />
+        "${poruka}"<br />
+        <a href="${waLink}" target="_blank" rel="noopener">Otvori u WhatsApp-u</a>
+      `;
+    }
+
+    function osvjeziSve() {
+      osvjeziSlotove();
+      osvjeziAdmin();
+    }
+
+    $("in-datum").addEventListener("change", () => {
+      odabraniSat = "";
+      osvjeziSlotove();
+    });
+
+    $("demo-forma").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rez = $("ui-rezultat");
+      const datum = $("in-datum").value;
+      const usluga = $("in-usluga").value;
+      const ime = $("in-ime").value.trim() || "Demo Klijent";
+      const telefon = $("in-telefon").value.trim() || "061 555 444";
+
+      if (!odabraniSat) {
+        rez.className = "msg-box msg-err";
+        rez.textContent = "Odaberite slobodan sat iznad prije zakazivanja.";
+        return;
+      }
+
+      demoTermini.unshift({
+        id: Date.now(),
+        datum,
+        vrijeme: odabraniSat,
+        musterija: ime,
+        telefon,
+        usluga,
+        status: "Na čekanju"
+      });
+
+      rez.className = "msg-box msg-ok";
+      rez.innerHTML = `
+        <strong>Demo termin je zakazan!</strong><br />
+        Klijent <strong>${ime}</strong> (${datum} u ${odabraniSat}) je sada vidljiv u tabu <strong>2. Admin panel</strong> gore na vrhu.
+      `;
+
+      $("in-ime").value = "";
+      $("in-telefon").value = "";
+      odabraniSat = "";
+      osvjeziSve();
+    });
+
+    document.addEventListener("DOMContentLoaded", resetujDemo);
+  </script>
+</body>
+</html>
