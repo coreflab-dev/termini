@@ -97,8 +97,8 @@
       border: 1px solid rgba(255, 255, 255, 0.12);
     }
     .logo-box {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 10px;
       background: #fff;
       display: flex;
@@ -108,8 +108,8 @@
       overflow: hidden;
       flex-shrink: 0;
     }
-    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
-    .logo-fb { color: var(--primary); font-weight: 800; font-size: 0.85rem; }
+    .logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+    .logo-fb { color: var(--primary); font-weight: 800; font-size: 0.85rem; text-align: center; }
     .shop-head > div:last-child { min-width: 0; flex: 1; }
     .shop-head h1 {
       margin: 0;
@@ -118,7 +118,7 @@
       overflow-wrap: anywhere;
     }
     .shop-head p {
-      margin: 2px 0 0;
+      margin: 3px 0 0;
       font-size: 0.82rem;
       color: #cbd5e1;
       overflow-wrap: anywhere;
@@ -336,7 +336,6 @@
   </footer>
 
   <script>
-    // Zalijepi svoj Google Apps Script Web App URL (/exec) ispod:
     const API_URL = "https://script.google.com/macros/s/AKfycby2ZGlb99JiNR_UEz0_0-tbYu15DN5Inww-RL9xsxpQGt6_QjVmdsuABkc__MuJhZ_7gg/exec";
 
     const DANI_NAZIV = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
@@ -374,7 +373,7 @@
     async function init() {
       const scriptUrl = API_URL || localStorage.getItem("apps_script_url") || "";
       const params = new URLSearchParams(location.search);
-      const trazeniId = (params.get("radnja") || "").trim();
+      const trazeniId = (params.get("radnja") || "").trim().toLowerCase();
 
       if (!scriptUrl) {
         $("view-odabir").style.display = "block";
@@ -383,7 +382,7 @@
       }
 
       try {
-        const res = await fetch(`${scriptUrl}?action=getRadnje&_t=${Date.now()}`);
+        const res = await fetch(`${scriptUrl}?action=getRadnje&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         const lista = Array.isArray(json.radnje) ? json.radnje : [];
 
@@ -393,11 +392,11 @@
             $("ui-lista-svih-radnji").innerHTML = `<p style="font-size:0.86rem; color:#64748b;">Trenutno nema dostupnih radnji.</p>`;
           } else {
             $("ui-lista-svih-radnji").innerHTML = lista.map(r => {
-              const infoLine = [r.lokacija, r.telefon ? `Tel: ${r.telefon}` : ""].filter(Boolean).join(" • ");
+              const info = [r.lokacija, r.telefon ? `Tel: ${r.telefon}` : ""].filter(Boolean).join(" • ");
               return `
                 <button type="button" class="shop-list-btn" onclick="location.href='index.html?radnja=${encodeURIComponent(r.id)}'">
                   ${r.naziv}
-                  <small>${infoLine}</small>
+                  <small>${info}</small>
                 </button>
               `;
             }).join("");
@@ -405,7 +404,7 @@
           return;
         }
 
-        RADNJA = lista.find(x => String(x.id).trim() === trazeniId);
+        RADNJA = lista.find(x => String(x.id || "").trim().toLowerCase() === trazeniId);
         if (!RADNJA) {
           $("view-odabir").style.display = "block";
           $("ui-lista-svih-radnji").innerHTML = `<p style="color:#dc2626; font-size:0.86rem;">Tražena radnja nije pronađena.</p>`;
@@ -496,7 +495,7 @@
       const scriptUrl = API_URL || localStorage.getItem("apps_script_url") || "";
       if (!scriptUrl || !RADNJA) return;
       try {
-        const res = await fetch(`${scriptUrl}?action=getTermini&radnjaId=${encodeURIComponent(RADNJA.id)}&_t=${Date.now()}`);
+        const res = await fetch(`${scriptUrl}?action=getTermini&radnjaId=${encodeURIComponent(RADNJA.id)}&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         zauzetiTermini = Array.isArray(json.termini) ? json.termini : [];
       } catch {
