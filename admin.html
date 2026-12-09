@@ -424,7 +424,6 @@
   </div>
 
   <script>
-    // Zalijepi svoj Google Apps Script Web App URL (/exec) ispod:
     const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby2ZGlb99JiNR_UEz0_0-tbYu15DN5Inww-RL9xsxpQGt6_QjVmdsuABkc__MuJhZ_7gg/exec";
 
     const DANI = [
@@ -536,7 +535,7 @@
 
     async function ucitajRadnje() {
       try {
-        const res = await fetch(`${API_URL}?action=getRadnje&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`);
+        const res = await fetch(`${API_URL}?action=getRadnje&pin=${encodeURIComponent(ADMIN_PIN)}&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         if (json.status !== "ok") {
           $("login-err").textContent = json.message || "Pogrešan PIN.";
@@ -654,7 +653,7 @@
         const usl = Array.isArray(r.usluge) && r.usluge.length ? r.usluge : [{ naziv: "", trajanje: "30 min", cijena: "20.00 KM" }];
         usl.forEach(u => dodajRedUsluge(u));
 
-        const base = location.origin + location.pathname.replace(/\/admin(\.html)?$/i, "/");
+        const base = location.origin + location.pathname.replace(/\/[^/]*$/, "/");
         const url = `${base}index.html?radnja=${encodeURIComponent(r.id)}`;
         $("ui-link-radnje").classList.remove("hidden");
         $("ui-link-radnje").innerHTML = `<strong>Link radnje za klijente:</strong><br /><a href="${url}" target="_blank" rel="noopener">${url}</a>`;
@@ -672,7 +671,7 @@
       box.innerHTML = `<p style="color:#64748b; font-size:0.86rem;">Učitavanje...</p>`;
 
       try {
-        const res = await fetch(`${API_URL}?action=getTermini&radnjaId=${encodeURIComponent(aktivniId)}&_t=${Date.now()}`);
+        const res = await fetch(`${API_URL}?action=getTermini&radnjaId=${encodeURIComponent(aktivniId)}&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         const termini = Array.isArray(json.termini) ? json.termini : [];
         if (!termini.length) {
@@ -723,11 +722,11 @@
         });
       } catch (e) {}
 
+      await ucitajTermineRadnje();
       if (waUrl) {
-        window.location.href = waUrl;
+        window.open(waUrl, "_blank", "noopener");
       } else {
         alert("Broj telefona klijenta nije ispravan za WhatsApp.");
-        await ucitajTermineRadnje();
       }
     }
 
